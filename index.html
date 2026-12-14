@@ -178,36 +178,38 @@ button.ghost:hover{background:#f1f5f9}
 
 /* ---------- Visual Attendance Calendar Tab ---------- */
 .caltop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.calfilters{display:flex;gap:10px;flex-wrap:wrap;flex:1;min-width:240px}
-.calfilters > div{flex:1;min-width:145px;max-width:210px}
+.calfilters{display:flex;gap:10px;flex-wrap:wrap;flex:1;min-width:220px}
+.calfilters > div{flex:1;min-width:130px;max-width:210px}
+.calpillwrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .timepill{
-  display:inline-flex;align-items:center;gap:11px;padding:8px 16px 8px 9px;border-radius:99px;
+  display:inline-flex;align-items:center;gap:10px;padding:7px 15px 7px 8px;border-radius:99px;
   background:linear-gradient(135deg,#d9f99d 0%,#6ee7b7 52%,#34d399 100%);
-  box-shadow:0 6px 18px rgba(52,211,153,.26);color:#064e3b;
+  box-shadow:0 5px 15px rgba(52,211,153,.24);color:#064e3b;
 }
 .timepill .tpicon{
-  width:36px;height:36px;border-radius:50%;background:#ffffff;display:grid;place-items:center;
+  width:34px;height:34px;border-radius:50%;background:#ffffff;display:grid;place-items:center;
   color:#dc2626;box-shadow:0 2px 6px rgba(0,0,0,.08);flex:none;
 }
-.timepill b{display:block;font-size:13.5px;line-height:1.2}
-.timepill small{display:block;font-size:11px;font-weight:600;opacity:.85;margin-top:1px}
+.timepill b{display:block;font-size:13px;line-height:1.2}
+.timepill small{display:block;font-size:10.5px;font-weight:600;opacity:.88;margin-top:1px}
 
-.calhead{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:8px;text-align:center}
-.calhead span{font-size:12px;font-weight:600;color:var(--mute)}
+.calhead{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:8px;text-align:center}
+.calhead span{font-size:12px;font-weight:600;color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis}
 .calhead span.wknd{color:#7c3aed}
-.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-.calempty{min-height:74px;border-radius:12px;background:#fafafa;border:1px dashed #efefef}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;width:100%}
+.calempty{min-height:74px;min-width:0;border-radius:12px;background:#fafafa;border:1px dashed #efefef}
 .calcell{
-  position:relative;min-height:76px;border-radius:12px;padding:9px 9px 8px;cursor:pointer;
+  position:relative;min-height:76px;min-width:0;overflow:hidden;border-radius:12px;padding:9px 8px 8px;cursor:pointer;
   border:1px solid transparent;border-top-width:3px;transition:transform .14s ease,box-shadow .14s ease;
   display:flex;flex-direction:column;justify-content:space-between;user-select:none;
 }
 .calcell:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.07)}
-.calcell.sel{outline:2.5px solid var(--g1);outline-offset:1px;box-shadow:0 6px 16px rgba(29,74,55,.16)}
+.calcell.sel{outline:2px solid var(--g1);outline-offset:1px;box-shadow:0 6px 16px rgba(29,74,55,.16)}
 .calnum{font-size:18px;font-weight:700;line-height:1.1;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
 .caltag{font-size:9px;font-weight:700;padding:1.5px 5px;border-radius:5px;background:rgba(255,255,255,.75)}
-.calst{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;line-height:1.2;margin-top:6px}
+.calst{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;line-height:1.2;margin-top:6px;min-width:0}
 .calst i{width:3px;height:12px;border-radius:3px;flex:none;display:inline-block}
+.calst span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .c-Present{background:#e7f6ec;border-top-color:#22c55e;color:#15803d}
 .c-Present .calst i{background:#16a34a}
@@ -226,18 +228,10 @@ button.ghost:hover{background:#f1f5f9}
 .c-Upcoming,.c-NotJoined{background:#fafafa;border-color:#f1f5f9;border-top-color:#e2e8f0;color:#9ca3af}
 .c-Upcoming .calst i,.c-NotJoined .calst i{background:#cbd5e1}
 
-.calbottom{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;margin-top:12px}
-.daydethead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.daydetgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.dditem{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:7px 10px}
-.dditem span{display:block;font-size:10.5px;color:var(--mute)}
-.dditem b{display:block;font-size:13.5px;margin-top:2px}
-.ddrem{margin-top:8px;font-size:12.5px;color:var(--mute);background:#f8fafc;padding:7px 10px;border-radius:8px;border:1px solid var(--line)}
-
-.sidewidgets{display:flex;flex-direction:column;gap:12px}
-.qrow{display:flex;align-items:center;gap:12px;padding:6px 0}
-.qrow + .qrow{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
-.qicon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;flex:none}
+.calbottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.qrow{display:flex;align-items:center;gap:12px;padding:4px 0}
+.qrow + .qrow{border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.qicon{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none}
 .qicon.amber{background:#fef3c7;color:#d97706}
 .qicon.rose{background:#ffe4e6;color:#e11d48}
 .qtxt b{display:block;font-size:13.5px;color:var(--ink)}
@@ -250,10 +244,10 @@ button.ghost:hover{background:#f1f5f9}
 .hritem b{display:block;font-size:14.5px;margin-top:1px}
 .hrpill{
   display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;
-  border:1.5px solid #5eead4;background:#f0fdfa;font-size:12.5px;font-weight:600;color:#0f766e;
+  border:1.5px solid #5eead4;background:#f0fdfa;font-size:12px;font-weight:600;color:#0f766e;gap:6px;flex-wrap:wrap;
 }
 
-/* ---------- table ---------- */
+/* ---------- table & color-coded summary columns ---------- */
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:600;padding:8px 9px;text-align:left;border-bottom:2px solid var(--line)}
@@ -261,6 +255,17 @@ td{padding:8px 9px;border-bottom:1px solid var(--line)}
 tbody tr:hover td{background:#f8fafc}
 td.r,th.r{text-align:right}
 tr.sun td{background:#fffbeb}
+
+.col-p{color:#15803d !important;font-weight:700}
+.col-a{color:#dc2626 !important;font-weight:700}
+.col-hd{color:#d97706 !important;font-weight:700}
+.col-pl{color:#1d4ed8 !important;font-weight:700}
+.col-wo{color:#7c3aed !important;font-weight:700}
+.col-h{color:#0f766e !important;font-weight:700}
+.col-late{color:#ea580c !important;font-weight:700}
+.col-cut{color:#be123c !important;font-weight:700}
+.col-days{color:#1d4a37 !important;font-weight:700}
+
 .badge{display:inline-block;padding:2.5px 9px;border-radius:99px;font-size:11.5px;font-weight:600}
 .s-Present{background:var(--Present);color:#14532d}.s-Absent{background:var(--Absent);color:#7f1d1d}
 .s-HalfDay{background:var(--HalfDay);color:#7a4b04}.s-PaidLeave{background:var(--PaidLeave);color:#1e3a8a}
@@ -280,18 +285,20 @@ tr.sun td{background:#fffbeb}
   .wrap{margin-left:0}
   .top{display:flex}
   .hero{display:none}
-  main{padding:14px 12px 32px}
+  main{padding:12px 10px 32px}
+  .card{padding:12px 10px}
   .stats{grid-template-columns:repeat(3,1fr);gap:6px}
   .stat.big{grid-column:span 3}
   .minigrid{grid-template-columns:repeat(2,1fr)}
-  .calhead,.calgrid{gap:4px}
-  .calempty,.calcell{min-height:58px;padding:6px 4px 5px;border-radius:9px}
-  .calnum{font-size:14px}
+  .calhead{gap:3px;margin-bottom:5px}
+  .calhead span{font-size:10.5px}
+  .calgrid{gap:3px}
+  .calempty,.calcell{min-height:54px;padding:5px 3px 4px;border-radius:8px}
+  .calnum{font-size:13px}
   .caltag{display:none}
-  .calst{font-size:9px;gap:3px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .calst i{width:2.5px;height:9px}
+  .calst{font-size:8px;gap:2px;margin-top:4px}
+  .calst i{width:2px;height:8px}
   .calbottom{grid-template-columns:1fr}
-  .daydetgrid{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
@@ -333,7 +340,7 @@ let saveQueue = Promise.resolve();
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cls = s => 's-' + String(s).replace(/\s/g, '');
-const money = n => '₹' + Number(n).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const money = n => Number(n).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const round2 = n => Math.round(n * 100) / 100;
 const pad2 = n => (n < 10 ? '0' : '') + n;
 
@@ -530,7 +537,7 @@ function render(){
   renderSummary();
 }
 
-/* ---------- Client-Side Rules & Report Engine (< 2ms) ---------- */
+/* ---------- Client-Side Rules & Report Engine ---------- */
 function holNameClient(co, ds){
   for (const h of (CFG.holidays || [])) {
     const a = String(h.applies || 'All').toLowerCase();
@@ -622,8 +629,6 @@ function calcReportClient(co, ym, includeDays) {
           if (isLate) late++;
           pay = status === 'Absent' ? 0 : status === 'Half Day' ? rate * frac : rate;
         }
-      } else if (offDay && ds <= today) {
-        status = hname ? 'Holiday' : 'Week Off'; cnt[status]++; pay = rate;
       } else if (ds <= today) {
         status = 'Not Marked'; unmarked++;
       } else {
@@ -682,6 +687,11 @@ function calcPTClient(ym) {
 /* ---------- Attendance Calendar Tab ---------- */
 function renderCalendar() {
   const ym = window._ym || ymNow();
+  const isMob = window.innerWidth <= 860;
+  const headers = isMob
+    ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
+    : ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
   $('#main').innerHTML = `
   <div class="bar"><h2>Attendance Calendar</h2><button class="ghost" id="refBtn">Sync</button></div>
   <div class="card">
@@ -696,20 +706,14 @@ function renderCalendar() {
           <input type="month" id="calYm" value="${ym}">
         </div>
       </div>
-      <div id="calTopPill"></div>
+      <div class="calpillwrap" id="calTopPill"></div>
     </div>
     <div class="calhead">
-      <span>Monday</span><span>Tuesday</span><span>Wednesday</span><span>Thursday</span><span>Friday</span><span class="wknd">Saturday</span><span class="wknd">Sunday</span>
+      ${headers.map((h, i) => `<span${i >= 5 ? ' class="wknd"' : ''}>${h}</span>`).join('')}
     </div>
     <div class="calgrid" id="calGrid"></div>
   </div>
   <div class="calbottom" id="calBottom"></div>`;
-
-  // Mobile short weekday labels
-  if (window.innerWidth <= 860) {
-    const shorts = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-    document.querySelectorAll('.calhead span').forEach((sp, i) => sp.textContent = shorts[i]);
-  }
 
   $('#refBtn').onclick = () => syncServer(true);
   $('#calCo').onchange = () => { selCo = $('#calCo').value; drawCal(); };
@@ -722,8 +726,8 @@ function drawCal() {
   const ym = $('#calYm').value;
   if (!co || !ym) return;
   const r = calcReportClient(co, ym, true);
-  const firstDow = r.days[0].dow; // 0=Sun..6=Sat
-  const leadBlanks = (firstDow + 6) % 7; // Monday = 0
+  const firstDow = r.days[0].dow;
+  const leadBlanks = (firstDow + 6) % 7;
 
   if (!calSelDate || calSelDate.slice(0, 7) !== ym) {
     calSelDate = (ym === CFG.today.slice(0, 7)) ? CFG.today : r.days[0].date;
@@ -763,30 +767,29 @@ function updateCalDetails(r) {
   const d = r.days.find(x => x.date === calSelDate) || r.days[0];
   if (!d) return;
 
-  // Top floating pill (Check-In / Check-Out time like reference image)
-  let pillTitle = d.status;
-  let pillSub = dmy(d.date);
+  let pillTitle = `${d.status} (${dmy(d.date)})`;
+  let pillSub = d.note || d.remark || d.day;
   if (d.checkOut) {
     pillTitle = 'Check-Out';
     pillSub = d.checkOut + (d.checkIn ? ' (In ' + d.checkIn + ')' : '');
   } else if (d.checkIn) {
     pillTitle = 'Check-In';
     pillSub = d.checkIn;
-  } else if (d.note) {
-    pillSub = d.note;
   }
+  const canMark = d.status === 'Not Marked' && d.date <= CFG.today;
+
   $('#calTopPill').innerHTML = `
     <div class="timepill">
       <div class="tpicon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/><path d="M10 2h4"/></svg>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/><path d="M10 2h4"/></svg>
       </div>
       <div>
         <b>${esc(pillTitle)}</b>
         <small>${esc(pillSub)}</small>
       </div>
-    </div>`;
+    </div>
+    ${canMark ? `<button class="primary" id="jumpMarkBtn" style="padding:8px 14px;font-size:12.5px">Mark Now</button>` : ''}`;
 
-  // Quota calculations
   const plUsed = r.counts['Paid Leave'] || 0;
   const plText = r.plQuota != null
     ? `${Math.max(0, r.plQuota - plUsed)} Available (${plUsed} Used)`
@@ -797,67 +800,42 @@ function updateCalDetails(r) {
     ? `${lateUsed} Late (No Penalty)`
     : `${Math.max(0, (r.freeLate || 0) - lateUsed)} Free Left (${lateUsed} Used)`;
 
-  const canMark = d.status === 'Not Marked' && d.date <= CFG.today;
-
   $('#calBottom').innerHTML = `
     <div class="card" style="margin-bottom:0">
-      <div class="daydethead">
-        <h3 style="margin:0">${dmy(d.date)} · ${d.day}</h3>
-        <div>
-          <span class="badge ${cls(d.status)}">${esc(d.status)}</span>
-          ${d.ot ? ' <span class="badge s-Holiday">OT</span>' : ''}
-          ${d.late ? ' <span class="badge s-HalfDay">Late</span>' : ''}
+      <div class="qrow">
+        <div class="qicon amber">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+        </div>
+        <div class="qtxt">
+          <b>Paid Leave</b>
+          <small>${esc(plText)}</small>
         </div>
       </div>
-      <div class="daydetgrid">
-        <div class="dditem"><span>Check-In</span><b>${esc(d.checkIn) || '-'}</b></div>
-        <div class="dditem"><span>Check-Out</span><b>${esc(d.checkOut) || '-'}</b></div>
-        <div class="dditem"><span>Worked Time</span><b>${d.dayMins ? fmtDur(d.dayMins) : '-'}</b></div>
-        <div class="dditem"><span>Day Pay</span><b>${d.pay ? money(d.pay) : '₹0.00'}</b></div>
-        <div class="dditem"><span>Payable Days</span><b>${r.payableDays} / ${r.divisor}</b></div>
-        <div class="dditem"><span>Month Earned</span><b>${money(r.amount)}</b></div>
+      <div class="qrow">
+        <div class="qicon rose">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="qtxt">
+          <b>Free Late Days</b>
+          <small>${esc(lateText)}</small>
+        </div>
       </div>
-      ${(d.remark || d.note) ? `<div class="ddrem">${esc([d.note, d.remark].filter(Boolean).join(' · '))}</div>` : ''}
-      ${canMark ? `<div style="margin-top:10px"><button class="primary" id="jumpMarkBtn" style="padding:8px 16px;font-size:13px">Mark Attendance for ${dmy(d.date)}</button></div>` : ''}
     </div>
 
-    <div class="sidewidgets">
-      <div class="card" style="margin-bottom:0">
-        <div class="qrow">
-          <div class="qicon amber">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
-          </div>
-          <div class="qtxt">
-            <b>Paid Leave</b>
-            <small>${esc(plText)}</small>
-          </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="hrsgrid">
+        <div class="hritem">
+          <div class="hrbar" style="background:#10b981"></div>
+          <div><span>Expected Hrs</span><b style="color:#059669">${fmtDur(r.expectedMins)}</b></div>
         </div>
-        <div class="qrow">
-          <div class="qicon rose">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          </div>
-          <div class="qtxt">
-            <b>Free Late Days</b>
-            <small>${esc(lateText)}</small>
-          </div>
+        <div class="hritem">
+          <div class="hrbar" style="background:#8b5cf6"></div>
+          <div><span>Worked Hrs</span><b style="color:#7c3aed">${fmtDur(r.workedMins)}</b></div>
         </div>
       </div>
-
-      <div class="card" style="margin-bottom:0">
-        <div class="hrsgrid">
-          <div class="hritem">
-            <div class="hrbar" style="background:#10b981"></div>
-            <div><span>Expected Hrs</span><b style="color:#059669">${fmtDur(r.expectedMins)}</b></div>
-          </div>
-          <div class="hritem">
-            <div class="hrbar" style="background:#8b5cf6"></div>
-            <div><span>Worked Hrs</span><b style="color:#7c3aed">${fmtDur(r.workedMins)}</b></div>
-          </div>
-        </div>
-        <div class="hrpill">
-          <span>Present: ${r.counts['Present']}d · Half: ${r.counts['Half Day']}d · Off/Hol: ${(r.counts['Week Off'] || 0) + (r.counts['Holiday'] || 0)}d</span>
-          <span>OT: ${r.otDays}d</span>
-        </div>
+      <div class="hrpill">
+        <span>Present: ${r.counts['Present']}d · Half: ${r.counts['Half Day']}d · Off/Hol: ${(r.counts['Week Off'] || 0) + (r.counts['Holiday'] || 0)}d</span>
+        <span>OT: ${r.otDays}d</span>
       </div>
     </div>`;
 
@@ -984,8 +962,6 @@ function renderAttExtra(){
       else if (e.status === 'Half Day') hd++;
       else if (e.status === 'Absent') ab++;
       else lv++;
-    } else if (offDay && cur <= CFG.today) {
-      lv++;
     }
   }
 
@@ -1103,7 +1079,6 @@ function updatePreview(){
   p.className = 'pv ' + kind;
 }
 
-/* Optimistic Instant Save (< 5ms UI response) */
 function save(){
   const company = $('#attCo').value;
   const date = dmyToIso($('#attDate').value);
@@ -1164,7 +1139,7 @@ function save(){
   );
 }
 
-/* ---------- Company Report (Instant Local Render) ---------- */
+/* ---------- Company Report ---------- */
 function renderReport(){
   const ym = window._ym || ymNow();
   $('#main').innerHTML = `
@@ -1312,10 +1287,34 @@ function drawSummary(){
     <div class="stat"><span>Part-Time Income</span><b>${money(pt.total)}</b></div>
     <div class="stat"><span>Full Salary</span><b>${money(fullSalaryTotal)}</b></div>
   </div>
-  <div class="card scroll"><table><thead><tr><th>Source</th><th class="r">Salary</th><th class="r">P</th><th class="r">A</th><th class="r">HD</th><th class="r">PL</th><th class="r">WO</th><th class="r">H</th><th class="r">Late</th><th class="r">Cut</th><th class="r">Days</th><th class="r">Amount</th></tr></thead><tbody>
-  ${list.map(x => `<tr><td><b>${esc(x.company)}</b>${x.unmarked ? `<br><small style="color:#b27400">${x.unmarked} unmarked</small>` : ''}</td><td class="r">${money(x.salary)}</td>
-    <td class="r">${x.counts['Present']}</td><td class="r">${x.counts['Absent']}</td><td class="r">${x.counts['Half Day']}</td><td class="r">${x.counts['Paid Leave']}</td><td class="r">${x.counts['Week Off']}</td><td class="r">${x.counts['Holiday']}</td>
-    <td class="r">${x.lateCount}</td><td class="r">${x.penaltyDays}</td><td class="r">${x.payableDays}</td><td class="r"><b>${money(x.amount)}</b></td></tr>`).join('')}
+  <div class="card scroll"><table><thead><tr>
+    <th>Source</th>
+    <th class="r">Salary</th>
+    <th class="r col-p">P</th>
+    <th class="r col-a">A</th>
+    <th class="r col-hd">HD</th>
+    <th class="r col-pl">PL</th>
+    <th class="r col-wo">WO</th>
+    <th class="r col-h">H</th>
+    <th class="r col-late">Late</th>
+    <th class="r col-cut">Cut</th>
+    <th class="r col-days">Days</th>
+    <th class="r">Amount</th>
+  </tr></thead><tbody>
+  ${list.map(x => `<tr>
+    <td><b>${esc(x.company)}</b>${x.unmarked ? `<br><small style="color:#b27400">${x.unmarked} unmarked</small>` : ''}</td>
+    <td class="r">${money(x.salary)}</td>
+    <td class="r col-p">${x.counts['Present']}</td>
+    <td class="r col-a">${x.counts['Absent']}</td>
+    <td class="r col-hd">${x.counts['Half Day']}</td>
+    <td class="r col-pl">${x.counts['Paid Leave']}</td>
+    <td class="r col-wo">${x.counts['Week Off']}</td>
+    <td class="r col-h">${x.counts['Holiday']}</td>
+    <td class="r col-late">${x.lateCount}</td>
+    <td class="r col-cut">${x.penaltyDays}</td>
+    <td class="r col-days">${x.payableDays}</td>
+    <td class="r"><b>${money(x.amount)}</b></td>
+  </tr>`).join('')}
   <tr><td><b>Part-Time</b><br><small>${pt.count} ${pt.count === 1 ? 'entry' : 'entries'}</small></td><td colspan="10"></td><td class="r"><b>${money(pt.total)}</b></td></tr>
   <tr><td><b>Total Income</b></td><td colspan="10"></td><td class="r"><b>${money(totalIncome)}</b></td></tr>
   </tbody></table></div>`;
