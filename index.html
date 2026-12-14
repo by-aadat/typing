@@ -176,6 +176,83 @@ button.ghost:hover{background:#f1f5f9}
 .rleft{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .rtime{color:var(--mute);font-size:11.5px}
 
+/* ---------- Visual Attendance Calendar Tab ---------- */
+.caltop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.calfilters{display:flex;gap:10px;flex-wrap:wrap;flex:1;min-width:240px}
+.calfilters > div{flex:1;min-width:145px;max-width:210px}
+.timepill{
+  display:inline-flex;align-items:center;gap:11px;padding:8px 16px 8px 9px;border-radius:99px;
+  background:linear-gradient(135deg,#d9f99d 0%,#6ee7b7 52%,#34d399 100%);
+  box-shadow:0 6px 18px rgba(52,211,153,.26);color:#064e3b;
+}
+.timepill .tpicon{
+  width:36px;height:36px;border-radius:50%;background:#ffffff;display:grid;place-items:center;
+  color:#dc2626;box-shadow:0 2px 6px rgba(0,0,0,.08);flex:none;
+}
+.timepill b{display:block;font-size:13.5px;line-height:1.2}
+.timepill small{display:block;font-size:11px;font-weight:600;opacity:.85;margin-top:1px}
+
+.calhead{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:8px;text-align:center}
+.calhead span{font-size:12px;font-weight:600;color:var(--mute)}
+.calhead span.wknd{color:#7c3aed}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.calempty{min-height:74px;border-radius:12px;background:#fafafa;border:1px dashed #efefef}
+.calcell{
+  position:relative;min-height:76px;border-radius:12px;padding:9px 9px 8px;cursor:pointer;
+  border:1px solid transparent;border-top-width:3px;transition:transform .14s ease,box-shadow .14s ease;
+  display:flex;flex-direction:column;justify-content:space-between;user-select:none;
+}
+.calcell:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.07)}
+.calcell.sel{outline:2.5px solid var(--g1);outline-offset:1px;box-shadow:0 6px 16px rgba(29,74,55,.16)}
+.calnum{font-size:18px;font-weight:700;line-height:1.1;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.caltag{font-size:9px;font-weight:700;padding:1.5px 5px;border-radius:5px;background:rgba(255,255,255,.75)}
+.calst{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;line-height:1.2;margin-top:6px}
+.calst i{width:3px;height:12px;border-radius:3px;flex:none;display:inline-block}
+
+.c-Present{background:#e7f6ec;border-top-color:#22c55e;color:#15803d}
+.c-Present .calst i{background:#16a34a}
+.c-Absent{background:#fde8e8;border-top-color:#f87171;color:#dc2626}
+.c-Absent .calst i{background:#ef4444}
+.c-HalfDay{background:#fef3d6;border-top-color:#f59e0b;color:#b45309}
+.c-HalfDay .calst i{background:#f59e0b}
+.c-PaidLeave{background:#e6f0fd;border-top-color:#60a5fa;color:#1d4ed8}
+.c-PaidLeave .calst i{background:#2563eb}
+.c-WeekOff{background:#efe7fd;border-top-color:#a78bfa;color:#7c3aed}
+.c-WeekOff .calst i{background:#8b5cf6}
+.c-Holiday{background:#dff5f3;border-top-color:#2dd4bf;color:#0f766e}
+.c-Holiday .calst i{background:#14b8a6}
+.c-NotMarked{background:#f8fafc;border-color:#e5e7eb;border-top-color:#cbd5e1;color:#64748b}
+.c-NotMarked .calst i{background:#94a3b8}
+.c-Upcoming,.c-NotJoined{background:#fafafa;border-color:#f1f5f9;border-top-color:#e2e8f0;color:#9ca3af}
+.c-Upcoming .calst i,.c-NotJoined .calst i{background:#cbd5e1}
+
+.calbottom{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;margin-top:12px}
+.daydethead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.daydetgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dditem{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+.dditem span{display:block;font-size:10.5px;color:var(--mute)}
+.dditem b{display:block;font-size:13.5px;margin-top:2px}
+.ddrem{margin-top:8px;font-size:12.5px;color:var(--mute);background:#f8fafc;padding:7px 10px;border-radius:8px;border:1px solid var(--line)}
+
+.sidewidgets{display:flex;flex-direction:column;gap:12px}
+.qrow{display:flex;align-items:center;gap:12px;padding:6px 0}
+.qrow + .qrow{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.qicon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;flex:none}
+.qicon.amber{background:#fef3c7;color:#d97706}
+.qicon.rose{background:#ffe4e6;color:#e11d48}
+.qtxt b{display:block;font-size:13.5px;color:var(--ink)}
+.qtxt small{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+
+.hrsgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}
+.hritem{display:flex;align-items:center;gap:8px}
+.hrbar{width:4px;height:32px;border-radius:4px;flex:none}
+.hritem span{display:block;font-size:11px;color:var(--mute)}
+.hritem b{display:block;font-size:14.5px;margin-top:1px}
+.hrpill{
+  display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;
+  border:1.5px solid #5eead4;background:#f0fdfa;font-size:12.5px;font-weight:600;color:#0f766e;
+}
+
 /* ---------- table ---------- */
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -203,10 +280,18 @@ tr.sun td{background:#fffbeb}
   .wrap{margin-left:0}
   .top{display:flex}
   .hero{display:none}
-  main{padding:14px 14px 32px}
+  main{padding:14px 12px 32px}
   .stats{grid-template-columns:repeat(3,1fr);gap:6px}
   .stat.big{grid-column:span 3}
   .minigrid{grid-template-columns:repeat(2,1fr)}
+  .calhead,.calgrid{gap:4px}
+  .calempty,.calcell{min-height:58px;padding:6px 4px 5px;border-radius:9px}
+  .calnum{font-size:14px}
+  .caltag{display:none}
+  .calst{font-size:9px;gap:3px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .calst i{width:2.5px;height:9px}
+  .calbottom{grid-template-columns:1fr}
+  .daydetgrid{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
@@ -214,6 +299,7 @@ tr.sun td{background:#fffbeb}
 <aside id="side">
   <div class="brand"><img class="logo" src="icon.png" alt="My Attendance"><div><b>My Attendance</b><small>Attendance &amp; Income</small></div></div>
   <button class="nav active" data-page="mark">Mark Attendance</button>
+  <button class="nav" data-page="cal">Attendance Calendar</button>
   <div class="sep">Company Reports</div>
   <div id="coNav"></div>
   <div class="sep">Part-Time</div>
@@ -242,7 +328,7 @@ tr.sun td{background:#fffbeb}
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyXt07Z7sINX8F7IyPtP6JWGa8GEckxFWAdE7MDqPPTWxovubPNRwVTjKU17k_Y_q79/exec';
 const STORE_KEY = 'my_att_cfg_v1';
 
-let CFG = null, page = 'mark', curCo = null, selCo = null, selDate = null;
+let CFG = null, page = 'mark', curCo = null, selCo = null, selDate = null, calSelDate = null;
 let saveQueue = Promise.resolve();
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -292,9 +378,30 @@ function toast(m, ms = 3000){ const t = $('#toast'); t.textContent = m; t.style.
 function toggleSide(){ $('#side').classList.toggle('open'); }
 function closeSide(){ $('#side').classList.remove('open'); }
 function ymNow(){ return CFG.today.slice(0, 7); }
-function toMin(s){ if (!s) return null; const m = /^(\d{1,2}):(\d{2})/.exec(s); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+
+function toMin(s){
+  if (s == null) return null;
+  s = String(s).trim();
+  if (!s) return null;
+  const m = /^(\d{1,2})[:.](\d{2})(?::\d{2})?\s*([AaPp][Mm])?$/.exec(s);
+  if (!m) return null;
+  let h = +m[1]; const mi = +m[2];
+  if (m[3]) {
+    const pm = m[3].toLowerCase() === 'pm';
+    if (h === 12) h = 0;
+    if (pm) h += 12;
+  }
+  if (h > 23 || mi > 59) return null;
+  return h * 60 + mi;
+}
 function minStr(m){ if (m == null) return ''; let h = Math.floor(m / 60); const mi = m % 60, ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return pad2(h) + ':' + pad2(mi) + ' ' + ap; }
 function minVal(m){ if (m == null) return ''; return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60); }
+function fmtDur(mins) {
+  if (!mins || mins <= 0) return '00:00 Hrs';
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return pad2(h) + ':' + pad2(m) + ' Hrs';
+}
 
 /* ---------- dd/mm/yyyy helpers ---------- */
 const dmy = s => s ? s.split('-').reverse().join('/') : '';
@@ -354,6 +461,13 @@ function bindDateField(txtId, pickId, onChangeIso, maxIso) {
   };
 }
 
+function setNavActive(pg, co) {
+  document.querySelectorAll('.nav').forEach(x => {
+    const match = x.dataset.page === pg && (!co || x.dataset.co === co);
+    x.classList.toggle('active', match);
+  });
+}
+
 function applyCfg(data, keepSelection) {
   CFG = data;
   CFG.pt = CFG.pt || [];
@@ -370,8 +484,7 @@ function applyCfg(data, keepSelection) {
   $('#topDatePill').textContent = dTxt;
   $('#coNav').innerHTML = CFG.companies.map(c => `<button class="nav${page === 'co' && curCo === c ? ' active' : ''}" data-page="co" data-co="${esc(c)}">${esc(c)}</button>`).join('');
   document.querySelectorAll('.nav').forEach(b => b.onclick = () => {
-    document.querySelectorAll('.nav').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
+    setNavActive(b.dataset.page, b.dataset.co || null);
     closeSide();
     page = b.dataset.page; curCo = b.dataset.co || null;
     render();
@@ -387,6 +500,7 @@ async function syncServer(force) {
     saveLocal();
     if (!hadData) render();
     else if (page === 'mark') { renderAttForm(); renderAttExtra(); }
+    else if (page === 'cal') drawCal();
     else render();
     if (force) toast('Synced with Google Sheet');
   } catch (e) {
@@ -410,6 +524,7 @@ function boot() {
 
 function render(){
   if (page === 'mark') return renderMark();
+  if (page === 'cal') return renderCalendar();
   if (page === 'co') return renderReport();
   if (page === 'pt') return renderPT();
   renderSummary();
@@ -464,6 +579,8 @@ function calcReportClient(co, ym, includeDays) {
   const coAtt = CFG.att[co] || {};
   const cnt = {}; CFG.statuses.forEach(x => cnt[x] = 0);
   let unmarked = 0, late = 0, otDays = 0, otPay = 0;
+  let workedMins = 0, expectedMins = 0;
+  const shiftDur = (s.start != null && s.end != null && s.end > s.start) ? (s.end - s.start) : 0;
   const days = includeDays ? [] : null;
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -473,42 +590,51 @@ function calcReportClient(co, ym, includeDays) {
     const dow = dt.getDay();
     const hname = holNameClient(co, ds);
     const offDay = !working[dow] || !!hname;
+    const note = hname ? hname : (!working[dow] ? 'Weekly off' : '');
     const e = coAtt[ds];
-    let status = '', pay = 0, isLate = false, isOT = false, inS = '', outS = '', remark = '';
+    let status = '', pay = 0, isLate = false, isOT = false, inS = '', outS = '', remark = '', dayMins = 0;
 
     if (joinDs && ds < joinDs) {
       status = 'Not Joined';
       remark = 'Before joining date';
-    } else if (e && cnt.hasOwnProperty(e.status)) {
-      status = e.status;
-      inS = e.checkIn || ''; outS = e.checkOut || ''; remark = e.remark || '';
-      if (offDay && (status === 'Present' || status === 'Half Day')) {
-        const f = status === 'Present' ? 1 : frac;
-        cnt[hname ? 'Holiday' : 'Week Off']++;
-        pay = rate;
-        if (!hname || s.holidayOT !== false) {
-          isOT = true; otDays += f;
-          const extra = rate * otMult * f;
-          otPay += extra; pay += extra;
-        }
-      } else {
-        cnt[status]++;
-        isLate = status === 'Present' && !!e.late;
-        if (isLate) late++;
-        pay = status === 'Absent' ? 0 : status === 'Half Day' ? rate * frac : rate;
-      }
-    } else if (offDay && ds <= today) {
-      status = hname ? 'Holiday' : 'Week Off'; cnt[status]++; pay = rate;
-    } else if (ds <= today) {
-      status = 'Not Marked'; unmarked++;
     } else {
-      status = 'Upcoming';
+      if (!offDay && ds <= today && shiftDur > 0) expectedMins += shiftDur;
+      if (e && cnt.hasOwnProperty(e.status)) {
+        status = e.status;
+        inS = e.checkIn || ''; outS = e.checkOut || ''; remark = e.remark || '';
+        const im = toMin(inS), om = toMin(outS);
+        if (im != null && om != null) {
+          dayMins = om >= im ? (om - im) : (1440 - im + om);
+          workedMins += dayMins;
+        }
+        if (offDay && (status === 'Present' || status === 'Half Day')) {
+          const f = status === 'Present' ? 1 : frac;
+          cnt[hname ? 'Holiday' : 'Week Off']++;
+          pay = rate;
+          if (!hname || s.holidayOT !== false) {
+            isOT = true; otDays += f;
+            const extra = rate * otMult * f;
+            otPay += extra; pay += extra;
+          }
+        } else {
+          cnt[status]++;
+          isLate = status === 'Present' && !!e.late;
+          if (isLate) late++;
+          pay = status === 'Absent' ? 0 : status === 'Half Day' ? rate * frac : rate;
+        }
+      } else if (offDay && ds <= today) {
+        status = hname ? 'Holiday' : 'Week Off'; cnt[status]++; pay = rate;
+      } else if (ds <= today) {
+        status = 'Not Marked'; unmarked++;
+      } else {
+        status = 'Upcoming';
+      }
     }
 
     if (includeDays) {
       days.push({
-        date: ds, day: dayNames[dow], status, late: isLate, ot: isOT,
-        checkIn: inS, checkOut: outS, remark, pay: round2(pay)
+        date: ds, dayNum: d, dow, day: dayNames[dow], status, late: isLate, ot: isOT, note,
+        checkIn: inS, checkOut: outS, dayMins, remark, pay: round2(pay)
       });
     }
   }
@@ -537,6 +663,7 @@ function calcReportClient(co, ym, includeDays) {
     otDays: round2(otDays), otPay: round2(otPay),
     payableDays: round2(payable), amount: round2(amount),
     deduction: round2(Math.max((s.salary || 0) - baseAmount, 0)),
+    workedMins, expectedMins,
     days
   };
 }
@@ -550,6 +677,201 @@ function calcPTClient(ym) {
     list, count: list.length, total: round2(total),
     byType: Object.keys(byType).map(k => ({ type: k, amount: round2(byType[k]) }))
   };
+}
+
+/* ---------- Attendance Calendar Tab ---------- */
+function renderCalendar() {
+  const ym = window._ym || ymNow();
+  $('#main').innerHTML = `
+  <div class="bar"><h2>Attendance Calendar</h2><button class="ghost" id="refBtn">Sync</button></div>
+  <div class="card">
+    <div class="caltop">
+      <div class="calfilters">
+        <div>
+          <label>Company</label>
+          <select id="calCo">${CFG.companies.map(c => `<option value="${esc(c)}"${c === selCo ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+        </div>
+        <div>
+          <label>Month</label>
+          <input type="month" id="calYm" value="${ym}">
+        </div>
+      </div>
+      <div id="calTopPill"></div>
+    </div>
+    <div class="calhead">
+      <span>Monday</span><span>Tuesday</span><span>Wednesday</span><span>Thursday</span><span>Friday</span><span class="wknd">Saturday</span><span class="wknd">Sunday</span>
+    </div>
+    <div class="calgrid" id="calGrid"></div>
+  </div>
+  <div class="calbottom" id="calBottom"></div>`;
+
+  // Mobile short weekday labels
+  if (window.innerWidth <= 860) {
+    const shorts = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    document.querySelectorAll('.calhead span').forEach((sp, i) => sp.textContent = shorts[i]);
+  }
+
+  $('#refBtn').onclick = () => syncServer(true);
+  $('#calCo').onchange = () => { selCo = $('#calCo').value; drawCal(); };
+  $('#calYm').onchange = () => { window._ym = $('#calYm').value; calSelDate = null; drawCal(); };
+  drawCal();
+}
+
+function drawCal() {
+  const co = $('#calCo').value;
+  const ym = $('#calYm').value;
+  if (!co || !ym) return;
+  const r = calcReportClient(co, ym, true);
+  const firstDow = r.days[0].dow; // 0=Sun..6=Sat
+  const leadBlanks = (firstDow + 6) % 7; // Monday = 0
+
+  if (!calSelDate || calSelDate.slice(0, 7) !== ym) {
+    calSelDate = (ym === CFG.today.slice(0, 7)) ? CFG.today : r.days[0].date;
+  }
+
+  let html = '';
+  for (let i = 0; i < leadBlanks; i++) {
+    html += `<div class="calempty"></div>`;
+  }
+  r.days.forEach(d => {
+    const isSel = d.date === calSelDate;
+    const tag = d.ot ? 'OT' : d.late ? 'LATE' : '';
+    const shortSt = d.status === 'Not Marked' ? 'Unmarked' : d.status;
+    html += `
+      <div class="calcell c-${d.status.replace(/\s/g,'')}${isSel ? ' sel' : ''}" data-ds="${d.date}">
+        <div class="calnum">
+          <span>${d.dayNum}</span>
+          ${tag ? `<span class="caltag">${tag}</span>` : ''}
+        </div>
+        <div class="calst"><i></i><span>${esc(shortSt)}</span></div>
+      </div>`;
+  });
+  $('#calGrid').innerHTML = html;
+
+  document.querySelectorAll('#calGrid .calcell').forEach(cell => {
+    cell.onclick = () => {
+      calSelDate = cell.dataset.ds;
+      document.querySelectorAll('#calGrid .calcell').forEach(x => x.classList.toggle('sel', x.dataset.ds === calSelDate));
+      updateCalDetails(r);
+    };
+  });
+
+  updateCalDetails(r);
+}
+
+function updateCalDetails(r) {
+  const d = r.days.find(x => x.date === calSelDate) || r.days[0];
+  if (!d) return;
+
+  // Top floating pill (Check-In / Check-Out time like reference image)
+  let pillTitle = d.status;
+  let pillSub = dmy(d.date);
+  if (d.checkOut) {
+    pillTitle = 'Check-Out';
+    pillSub = d.checkOut + (d.checkIn ? ' (In ' + d.checkIn + ')' : '');
+  } else if (d.checkIn) {
+    pillTitle = 'Check-In';
+    pillSub = d.checkIn;
+  } else if (d.note) {
+    pillSub = d.note;
+  }
+  $('#calTopPill').innerHTML = `
+    <div class="timepill">
+      <div class="tpicon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/><path d="M10 2h4"/></svg>
+      </div>
+      <div>
+        <b>${esc(pillTitle)}</b>
+        <small>${esc(pillSub)}</small>
+      </div>
+    </div>`;
+
+  // Quota calculations
+  const plUsed = r.counts['Paid Leave'] || 0;
+  const plText = r.plQuota != null
+    ? `${Math.max(0, r.plQuota - plUsed)} Available (${plUsed} Used)`
+    : `${plUsed} Taken (No Limit)`;
+
+  const lateUsed = r.lateCount || 0;
+  const lateText = r.lateMode === 'No Penalty'
+    ? `${lateUsed} Late (No Penalty)`
+    : `${Math.max(0, (r.freeLate || 0) - lateUsed)} Free Left (${lateUsed} Used)`;
+
+  const canMark = d.status === 'Not Marked' && d.date <= CFG.today;
+
+  $('#calBottom').innerHTML = `
+    <div class="card" style="margin-bottom:0">
+      <div class="daydethead">
+        <h3 style="margin:0">${dmy(d.date)} · ${d.day}</h3>
+        <div>
+          <span class="badge ${cls(d.status)}">${esc(d.status)}</span>
+          ${d.ot ? ' <span class="badge s-Holiday">OT</span>' : ''}
+          ${d.late ? ' <span class="badge s-HalfDay">Late</span>' : ''}
+        </div>
+      </div>
+      <div class="daydetgrid">
+        <div class="dditem"><span>Check-In</span><b>${esc(d.checkIn) || '-'}</b></div>
+        <div class="dditem"><span>Check-Out</span><b>${esc(d.checkOut) || '-'}</b></div>
+        <div class="dditem"><span>Worked Time</span><b>${d.dayMins ? fmtDur(d.dayMins) : '-'}</b></div>
+        <div class="dditem"><span>Day Pay</span><b>${d.pay ? money(d.pay) : '₹0.00'}</b></div>
+        <div class="dditem"><span>Payable Days</span><b>${r.payableDays} / ${r.divisor}</b></div>
+        <div class="dditem"><span>Month Earned</span><b>${money(r.amount)}</b></div>
+      </div>
+      ${(d.remark || d.note) ? `<div class="ddrem">${esc([d.note, d.remark].filter(Boolean).join(' · '))}</div>` : ''}
+      ${canMark ? `<div style="margin-top:10px"><button class="primary" id="jumpMarkBtn" style="padding:8px 16px;font-size:13px">Mark Attendance for ${dmy(d.date)}</button></div>` : ''}
+    </div>
+
+    <div class="sidewidgets">
+      <div class="card" style="margin-bottom:0">
+        <div class="qrow">
+          <div class="qicon amber">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+          </div>
+          <div class="qtxt">
+            <b>Paid Leave</b>
+            <small>${esc(plText)}</small>
+          </div>
+        </div>
+        <div class="qrow">
+          <div class="qicon rose">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="qtxt">
+            <b>Free Late Days</b>
+            <small>${esc(lateText)}</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="hrsgrid">
+          <div class="hritem">
+            <div class="hrbar" style="background:#10b981"></div>
+            <div><span>Expected Hrs</span><b style="color:#059669">${fmtDur(r.expectedMins)}</b></div>
+          </div>
+          <div class="hritem">
+            <div class="hrbar" style="background:#8b5cf6"></div>
+            <div><span>Worked Hrs</span><b style="color:#7c3aed">${fmtDur(r.workedMins)}</b></div>
+          </div>
+        </div>
+        <div class="hrpill">
+          <span>Present: ${r.counts['Present']}d · Half: ${r.counts['Half Day']}d · Off/Hol: ${(r.counts['Week Off'] || 0) + (r.counts['Holiday'] || 0)}d</span>
+          <span>OT: ${r.otDays}d</span>
+        </div>
+      </div>
+    </div>`;
+
+  const jmp = $('#jumpMarkBtn');
+  if (jmp) {
+    jmp.onclick = () => {
+      selCo = r.company;
+      selDate = d.date;
+      page = 'mark';
+      curCo = null;
+      setNavActive('mark');
+      render();
+    };
+  }
 }
 
 /* ---------- Mark Attendance ---------- */
@@ -816,7 +1138,6 @@ function save(){
   else if (opt.late) msg = 'Saved (Late)';
   else if (offDay && (status === 'Present' || status === 'Half Day') && (!hname || r.holidayOT !== false)) msg = 'Saved (Overtime)';
 
-  // 1. Update UI & LocalStorage immediately (< 5ms)
   CFG.att[company] = CFG.att[company] || {};
   CFG.att[company][date] = optimisticEntry;
   saveLocal();
@@ -824,7 +1145,6 @@ function save(){
   renderAttForm();
   renderAttExtra();
 
-  // 2. Sync to Google Sheet in background
   setSyncing(true);
   saveQueue = saveQueue.then(() =>
     apiPost({ action: 'saveAttendance', company, date, status, checkIn, checkOut, remark })
@@ -891,7 +1211,7 @@ function drawReport(){
   </tbody></table></div>`;
 }
 
-/* ---------- Part-Time Work (Instant Local Render + Optimistic Save) ---------- */
+/* ---------- Part-Time Work ---------- */
 function renderPT(){
   const ym = window._ym || ymNow();
   $('#main').innerHTML = `
@@ -965,7 +1285,7 @@ function drawPT(){
     <tr><td colspan="4"><b>Total</b></td><td class="r"><b>${money(r.total)}</b></td></tr></tbody></table>` : '<div class="loading">No entries for this month.</div>'}</div>`;
 }
 
-/* ---------- Monthly Income (Instant Local Render) ---------- */
+/* ---------- Monthly Income ---------- */
 function renderSummary(){
   const ym = window._ym || ymNow();
   $('#main').innerHTML = `
