@@ -1,883 +1,623 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lyrical Video Maker</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&family=Montserrat:wght@900&family=Bebas+Neue&family=Anton&family=Bungee&family=Righteous&family=Russo+One&family=Orbitron:wght@900&family=Teko:wght@600&family=Black+Ops+One&family=Bangers&family=Permanent+Marker&family=Kalam:wght@700&family=Pacifico&family=Lobster&family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@1,700&family=Monoton&display=swap">
+<meta name="theme-color" content="#1d4a37">
+<title>My Attendance</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
 <style>
-  :root{
-    --bg:#0f0d0b; --panel:#1a1714; --line:#2e2924; --fg:#f3ece3; --muted:#a59a8c;
-    --gold:#f2b544; --gold2:#ffd98a; --red:#e2483b; --ok:#5fd38a;
-    --display:"Poppins","Segoe UI",Arial,sans-serif;
-    color-scheme:dark;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--display);
-       padding:24px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px))}
-  h1{font-weight:900;font-size:clamp(24px,4vw,36px);margin:0 0 4px;letter-spacing:-.5px}
-  h1 span{color:var(--gold)}
-  .sub{color:var(--muted);margin:0 0 20px}
-  .wrap{max-width:1320px;margin:0 auto;display:grid;gap:20px;grid-template-columns:minmax(0,390px) minmax(0,1fr)}
-  @media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
-  .step{font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
-  input[type=file]{width:100%;color:var(--muted)}
-  textarea{width:100%;min-height:260px;background:#0c0a09;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
-  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  button{font:600 14px var(--display);border:0;border-radius:8px;padding:10px 14px;cursor:pointer;background:#2b2621;color:var(--fg)}
-  button:hover{background:#3a332c}
-  button.primary{background:var(--gold);color:#1a1209}
-  button.primary:hover{background:var(--gold2)}
-  button.rec{background:var(--red);color:#fff}
-  button.auto{background:#2d4a37;color:#d9ffe6}
-  button.auto:hover{background:#38604a}
-  button:disabled{opacity:.4;cursor:not-allowed}
-  button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
-  .hint{color:var(--muted);font-size:13px;margin:0}
-  canvas{width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:10px;display:block;max-width:100%}
-  .status{font-size:13px;color:var(--muted);min-height:20px}
-  #tapBtn{font-size:18px;padding:16px;background:var(--gold);color:#1a1209;font-weight:800}
-  audio{width:100%}
-  kbd{background:#2b2621;border-radius:4px;padding:1px 6px;font-size:12px}
-  .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-  .theme{background:#14110f;border:2px solid var(--line);border-radius:10px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:2px}
-  .theme b{font-size:14px}
-  .theme small{color:var(--muted);font-size:11.5px;font-weight:500;line-height:1.3}
-  .theme[aria-pressed="true"]{border-color:var(--gold);background:#231c13}
-  .accent{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px}
-  .fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;max-height:300px;overflow:auto;padding-right:4px}
-  .fchip{background:#14110f;border:2px solid var(--line);border-radius:10px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
-  .fchip span{color:var(--fg);line-height:1.2;white-space:nowrap}
-  .fchip small{color:var(--muted);font-size:11px;font-weight:500}
-  .fchip[aria-pressed="true"]{border-color:var(--gold);background:#231c13}
-  .ctrls{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-  .ctrls label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
-  .ctrls label span{color:var(--gold)}
-  select{background:#0c0a09;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font:500 14px var(--display)}
-  input[type=range]{accent-color:var(--gold);width:100%}
-  progress{width:100%;height:10px;accent-color:var(--gold)}
-  input[type=color]{width:42px;height:30px;border:0;background:none;padding:0;cursor:pointer}
+:root{
+  --ink:#1f2d27; --mute:#66756d; --line:#e5e7eb;
+  --g1:#1d4a37; --g2:#2f7a57; --accent:#3d9a6d; --gold:#e3b43c;
+  --Present:#c9efd8; --Absent:#f8cfcd; --HalfDay:#fbe3b4; --PaidLeave:#cfe2f8; --WeekOff:#e2d6f5; --Holiday:#c6ece8;
+  --shadow:0 2px 10px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);min-height:100vh;background:#ffffff;
+}
+
+/* ---------- sidebar ---------- */
+aside{
+  width:240px;position:fixed;top:0;bottom:0;left:0;z-index:30;padding:20px 12px;overflow:auto;color:var(--ink);
+  background:#ffffff;border-right:1px solid var(--line);transition:transform .2s ease;
+}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,20,.25);z-index:28}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 16px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.logo{width:42px;height:42px;border-radius:10px;background:#fff;padding:2px;border:1px solid var(--line);flex:none}
+.brand b{font-size:18px;display:block;line-height:1.2;color:var(--ink)}
+.brand small{color:var(--mute);font-size:12px}
+.sep{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin:16px 10px 6px}
+.nav{
+  display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;color:#374151;
+  padding:10px 12px;border-radius:8px;font:500 14px inherit;cursor:pointer;margin-bottom:3px;
+}
+.nav:hover{background:#f3f4f6;color:var(--ink)}
+.nav.active{background:#f1f5f9;color:var(--g1);font-weight:600;border-left-color:var(--g2)}
+
+/* ---------- layout ---------- */
+.wrap{margin-left:240px;min-height:100vh;background:#ffffff}
+.top{display:none;position:sticky;top:0;z-index:25;background:#ffffff;color:var(--ink);border-bottom:1px solid var(--line);padding:10px 14px;align-items:center;gap:10px;font-weight:600}
+.top button{background:none;border:0;padding:4px;margin:0;color:var(--ink);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.topdate{margin-left:auto;font-size:11.5px;font-weight:500;color:var(--mute);background:#f8fafc;border:1px solid var(--line);padding:4px 10px;border-radius:99px}
+.hero{padding:22px 28px 4px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.herotitle{display:flex;align-items:center;gap:12px}
+.herologo{width:46px;height:46px;border-radius:12px;background:#fff;padding:2px;border:1px solid var(--line)}
+.hero h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.4px;color:var(--g1)}
+.hero h1 span{color:var(--g2)}
+.datepill{background:#f8fafc;border:1px solid var(--line);padding:7px 14px;border-radius:99px;font-size:13px;font-weight:500}
+main{padding:14px 28px 36px;max-width:1060px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+h2{margin:0;font-size:19px;font-weight:600}
+
+/* ---------- cards & controls ---------- */
+.card{
+  background:#ffffff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.card h3{margin:0 0 10px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+.card h3::before{content:"";width:3.5px;height:14px;border-radius:4px;background:var(--g2)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+label{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-bottom:4px}
+input,select{
+  width:100%;font:400 14px inherit;padding:9px 11px;border:1.5px solid #d1d5db;border-radius:9px;background:#fff;color:var(--ink);min-width:0;
+}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+input:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed}
+button.primary{
+  background:var(--g2);color:#fff;border:0;padding:10px 22px;border-radius:9px;font:600 14px inherit;cursor:pointer;
+}
+button.primary:hover{background:var(--g1)}
+button.primary:disabled{opacity:.55;cursor:not-allowed}
+button.ghost{
+  background:#f8fafc;color:var(--ink);border:1px solid var(--line);padding:7px 12px;border-radius:8px;font:500 13px inherit;cursor:pointer;
+}
+button.ghost:hover{background:#f1f5f9}
+.locked{padding:11px 13px;border-radius:9px;font-size:13.5px;margin-top:10px}
+
+/* ---------- compact stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:7px;margin-bottom:12px}
+.stat{background:#ffffff;border:1px solid var(--line);border-radius:9px;padding:7px 10px;border-left:3px solid var(--accent)}
+.stat span{display:block;font-size:10.5px;line-height:1.2;color:var(--mute);font-weight:500}
+.stat b{display:block;font-size:14.5px;margin-top:2px;font-weight:600;line-height:1.25}
+.stat.big{grid-column:span 2;background:var(--g1);color:#fff;border:0;border-left:3px solid var(--gold);display:flex;justify-content:space-between;align-items:center;padding:9px 12px}
+.stat.big span{color:#d5eadf;font-size:11.5px}
+.stat.big b{font-size:18px;margin-top:0}
+.stat.st{border-left-color:rgba(0,0,0,.18)}
+
+/* ---------- Mark Attendance Overview & Recent Widget ---------- */
+.ovhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.ovhead h3{margin:0}
+.jpill{font-size:11px;font-weight:500;color:var(--g1);background:#ecfdf5;border:1px solid #a7f3d0;padding:3px 9px;border-radius:99px}
+.pbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#f1f5f9;margin-bottom:10px;gap:1px}
+.pbar div{height:100%;transition:width .25s ease}
+.minigrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mini{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:center}
+.mini span{display:block;font-size:10px;color:var(--mute)}
+.mini b{display:block;font-size:13px;font-weight:600;margin-top:1px}
+.rlist{display:flex;flex-direction:column;gap:6px}
+.ritem{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;cursor:pointer;background:#fff}
+.ritem:hover{background:#f8fafc}
+.rleft{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rtime{color:var(--mute);font-size:11.5px}
+
+/* ---------- table ---------- */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:600;padding:8px 9px;text-align:left;border-bottom:2px solid var(--line)}
+td{padding:8px 9px;border-bottom:1px solid var(--line)}
+tbody tr:hover td{background:#f8fafc}
+td.r,th.r{text-align:right}
+tr.sun td{background:#fffbeb}
+.badge{display:inline-block;padding:2.5px 9px;border-radius:99px;font-size:11.5px;font-weight:600}
+.s-Present{background:var(--Present);color:#14532d}.s-Absent{background:var(--Absent);color:#7f1d1d}
+.s-HalfDay{background:var(--HalfDay);color:#7a4b04}.s-PaidLeave{background:var(--PaidLeave);color:#1e3a8a}
+.s-WeekOff{background:var(--WeekOff);color:#4c1d95}.s-Holiday{background:var(--Holiday);color:#115e59}
+.s-NotMarked{border:1px dashed #9aa8a0;color:#7b8a82;background:transparent}
+.s-Upcoming,.s-NotJoined{color:#9ca3af;font-weight:400}
+.warn{background:#fff6dd;border:1px solid #f0d68a;color:#7a5a05;border-radius:9px;padding:8px 12px;margin-bottom:10px;font-size:12.5px}
+.loading{padding:28px;text-align:center;color:var(--mute);font-size:13.5px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f2d27;color:#fff;padding:10px 18px;border-radius:9px;font-size:13.5px;display:none;z-index:60;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.pv{font-size:12.5px;margin-top:8px;font-weight:500}
+.pv:empty{display:none}
+.pv.ok{color:#1d6b43}.pv.warn{color:#9a6700}.pv.bad{color:#a12622}
+
+@media(max-width:860px){
+  aside{transform:translateX(-100%)}aside.open{transform:none}
+  aside.open + .backdrop{display:block}
+  .wrap{margin-left:0}
+  .top{display:flex}
+  .hero{display:none}
+  main{padding:14px 14px 32px}
+  .stats{grid-template-columns:repeat(3,1fr);gap:6px}
+  .stat.big{grid-column:span 3}
+  .minigrid{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 </head>
 <body>
-<div style="max-width:1320px;margin:0 auto">
-  <h1>Lyrical <span>Video Maker</span></h1>
-  <p class="sub">MP3 + background image + lyrics → lyric video (MP4/WebM download). Sab kuch aapke browser mein hota hai.</p>
-</div>
+<aside id="side">
+  <div class="brand"><img class="logo" src="icon.png" alt="My Attendance"><div><b>My Attendance</b><small>Attendance &amp; Income</small></div></div>
+  <button class="nav active" data-page="mark">Mark Attendance</button>
+  <div class="sep">Company Reports</div>
+  <div id="coNav"></div>
+  <div class="sep">Part-Time</div>
+  <button class="nav" data-page="pt">Part-Time Work</button>
+  <div class="sep">Income</div>
+  <button class="nav" data-page="summary">Monthly Income</button>
+</aside>
+<div class="backdrop" id="backdrop" onclick="closeSide()"></div>
+
 <div class="wrap">
-  <div class="panel">
-    <label class="step" for="audioIn">1 · Song (MP3)</label>
-    <input id="audioIn" type="file" accept="audio/*">
-    <label class="step" for="imgIn">2 · Background image</label>
-    <input id="imgIn" type="file" accept="image/*">
-    <label class="step" for="lyrics">3 · Lyrics</label>
-    <textarea id="lyrics" spellcheck="false" placeholder="Ek line = ek lyric line.&#10;[Chorus] jaise headings apne-aap skip ho jayenge.&#10;Timing ho to: [01:23.40] line text"></textarea>
-    <div class="step">4 · Timing</div>
-    <div class="row">
-      <button id="autoBtn" class="auto">⚡ Auto Sync (beta)</button>
-      <button id="syncBtn">Tap Sync</button>
-      <label class="hint" for="fromLine">from line #</label><input id="fromLine" type="number" min="1" value="1" style="width:64px;background:#0c0a09;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px">
-      <button id="evenBtn">Even spread</button>
-    </div>
-    <p class="hint"><b>Tap Sync</b> (sabse accurate): gaana chalega, har line shuru hote hi <kbd>Space</kbd> dabaiye.<br><b>Auto Sync</b> sirf ek kaccha draft banata hai — kahin-kahin lines 2–8 sec aage-peeche ho sakti hain. Preview mein jahan se galat lage, us line ka number "from line #" mein daal kar Tap Sync dabaiye — sirf wahan se aage ki timing dobara set hogi.</p>
-    <button id="tapBtn" hidden>TAP — next line (Space)</button>
-    <button id="tapDone" hidden>✓ Done (baaki lines purani timing pe)</button>
+  <div class="top">
+    <button onclick="toggleSide()" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+    <img src="icon.png" alt="" style="width:26px;height:26px;border-radius:6px;background:#fff">
+    <span>My Attendance</span>
+    <span class="topdate" id="topDatePill"></span>
   </div>
-
-  <div class="panel">
-    <canvas id="cv" width="1920" height="1080"></canvas>
-    <div class="step">Design</div>
-    <div class="themes" id="themes"></div>
-    <div class="accent"><label for="accentIn">Highlight colour</label><input id="accentIn" type="color" value="#f2b544"><button id="accentReset" type="button">Reset</button></div>
-    <div class="step">Text style</div>
-    <div class="fonts" id="fonts"></div>
-    <div class="ctrls">
-      <label for="animSel">Animation<select id="animSel"></select></label>
-      <label for="fxSel">Text look<select id="fxSel"></select></label>
-      <label for="posSel">Position<select id="posSel"></select></label>
-      <label for="caseSel">Letters<select id="caseSel"></select></label>
-      <label for="nextSel">Next line dikhaye<select id="nextSel"></select></label>
-      <label for="sizeIn">Size <span id="sizeVal">100%</span><input id="sizeIn" type="range" min="50" max="160" step="5" value="100"></label>
-      <label for="colorIn">Text colour<input id="colorIn" type="color" value="#ffffff"></label>
-    </div>
-    <div class="row"><button id="demoBtn" type="button">▶ Style demo (animation dekhein)</button><button id="styleReset" type="button">Reset text style</button></div>
-    <audio id="player" controls></audio>
-    <div class="row">
-      <button id="previewBtn" class="primary">▶ Preview</button>
-      <button id="fastBtn" class="rec">⚡ Fast Download MP4</button>
-      <button id="recBtn">● Real-time record (backup)</button>
-      <button id="stopBtn" disabled>■ Stop</button>
-    </div>
-    <progress id="prog" max="100" value="0" hidden></progress>
-    <div class="status" id="status">MP3, image aur lyrics daaliye.</div>
-  </div>
+  <header class="hero">
+    <div class="herotitle"><img class="herologo" src="icon.png" alt=""><h1>My <span>Attendance</span></h1></div>
+    <div class="datepill" id="todayPill"></div>
+  </header>
+  <main id="main"><div class="loading">Loading...</div></main>
 </div>
+<div class="toast" id="toast"></div>
 
-<script>/*! mp4-muxer 5.1.3 — MIT License, (c) 2023 Vanilagy — https://github.com/Vanilagy/mp4-muxer */
-"use strict";var Mp4Muxer=(()=>{var e=Object.defineProperty,t=Object.getOwnPropertyDescriptor,i=Object.getOwnPropertyNames,s=Object.prototype.hasOwnProperty,a=(e,t,i)=>{if(!t.has(e))throw TypeError("Cannot "+i)},r=(e,t,i)=>(a(e,t,"read from private field"),i?i.call(e):t.get(e)),n=(e,t,i)=>{if(t.has(e))throw TypeError("Cannot add the same private member more than once");t instanceof WeakSet?t.add(e):t.set(e,i)},o=(e,t,i,s)=>(a(e,t,"write to private field"),s?s.call(e,i):t.set(e,i),i),h=(e,t,i)=>(a(e,t,"access private method"),i),l={};((t,i)=>{for(var s in i)e(t,s,{get:i[s],enumerable:!0})})(l,{ArrayBufferTarget:()=>xe,FileSystemWritableFileStreamTarget:()=>Ee,Muxer:()=>Ut,StreamTarget:()=>ze});var d,f,u,m,p,c,w,g,y=new Uint8Array(8),b=new DataView(y.buffer),k=e=>[(e%256+256)%256],T=e=>(b.setUint16(0,e,!1),[y[0],y[1]]),v=e=>(b.setUint32(0,e,!1),[y[1],y[2],y[3]]),C=e=>(b.setUint32(0,e,!1),[y[0],y[1],y[2],y[3]]),S=e=>(b.setUint32(0,Math.floor(e/2**32),!1),b.setUint32(4,e,!1),[y[0],y[1],y[2],y[3],y[4],y[5],y[6],y[7]]),x=e=>(b.setInt16(0,256*e,!1),[y[0],y[1]]),z=e=>(b.setInt32(0,65536*e,!1),[y[0],y[1],y[2],y[3]]),E=e=>(b.setInt32(0,2**30*e,!1),[y[0],y[1],y[2],y[3]]),A=(e,t=!1)=>{let i=Array(e.length).fill(null).map(((t,i)=>e.charCodeAt(i)));return t&&i.push(0),i},M=e=>e&&e[e.length-1],W=e=>{let t;for(let i of e)(!t||i.presentationTimestamp>t.presentationTimestamp)&&(t=i);return t},O=(e,t,i=!0)=>{let s=e*t;return i?Math.round(s):s},B=e=>{let t=e*(Math.PI/180),i=Math.cos(t),s=Math.sin(t);return[i,s,0,-s,i,0,0,0,1]},U=B(0),j=e=>[z(e[0]),z(e[1]),E(e[2]),z(e[3]),z(e[4]),E(e[5]),z(e[6]),z(e[7]),E(e[8])],D=e=>e?"object"!=typeof e?e:Array.isArray(e)?e.map(D):Object.fromEntries(Object.entries(e).map((([e,t])=>[e,D(t)]))):e,I=e=>e>=0&&e<2**32,R=(e,t,i)=>({type:e,contents:t&&new Uint8Array(t.flat(10)),children:i}),N=(e,t,i,s,a)=>R(e,[k(t),v(i),s??[]],a),V=e=>({type:"mdat",largeSize:e}),L=(e,t,i=!1)=>R("moov",null,[F(t,e),...e.map((e=>$(e,t))),i?le(e):null]),F=(e,t)=>{let i=O(Math.max(0,...t.filter((e=>e.samples.length>0)).map((e=>{const t=W(e.samples);return t.presentationTimestamp+t.duration}))),Mt),s=Math.max(...t.map((e=>e.id)))+1,a=!I(e)||!I(i),r=a?S:C;return N("mvhd",+a,0,[r(e),r(e),C(Mt),r(i),z(1),x(1),Array(10).fill(0),j(U),Array(24).fill(0),C(s)])},$=(e,t)=>R("trak",null,[P(e,t),H(e,t)]),P=(e,t)=>{let i,s=W(e.samples),a=O(s?s.presentationTimestamp+s.duration:0,Mt),r=!I(t)||!I(a),n=r?S:C;return i="video"===e.info.type?"number"==typeof e.info.rotation?B(e.info.rotation):e.info.rotation:U,N("tkhd",+r,3,[n(t),n(t),C(e.id),C(0),n(a),Array(8).fill(0),T(0),T(0),x("audio"===e.info.type?1:0),T(0),j(i),z("video"===e.info.type?e.info.width:0),z("video"===e.info.type?e.info.height:0)])},H=(e,t)=>R("mdia",null,[_(e,t),q("video"===e.info.type?"vide":"soun"),G(e)]),_=(e,t)=>{let i=W(e.samples),s=O(i?i.presentationTimestamp+i.duration:0,e.timescale),a=!I(t)||!I(s),r=a?S:C;return N("mdhd",+a,0,[r(t),r(t),C(e.timescale),r(s),T(21956),T(0)])},q=e=>N("hdlr",0,0,[A("mhlr"),A(e),C(0),C(0),C(0),A("mp4-muxer-hdlr",!0)]),G=e=>R("minf",null,["video"===e.info.type?J():K(),Q(),Z(e)]),J=()=>N("vmhd",0,1,[T(0),T(0),T(0),T(0)]),K=()=>N("smhd",0,0,[T(0),T(0)]),Q=()=>R("dinf",null,[X()]),X=()=>N("dref",0,0,[C(1)],[Y()]),Y=()=>N("url ",0,1),Z=e=>{const t=e.compositionTimeOffsetTable.length>1||e.compositionTimeOffsetTable.some((e=>0!==e.sampleCompositionTimeOffset));return R("stbl",null,[ee(e),se(e),ae(e),re(e),ne(e),oe(e),t?he(e):null])},ee=e=>N("stsd",0,0,[C(1)],["video"===e.info.type?te(ke[e.info.codec],e):ie(ve[e.info.codec],e)]),te=(e,t)=>{return R(e,[Array(6).fill(0),T(1),T(0),T(0),Array(12).fill(0),T(t.info.width),T(t.info.height),C(4718592),C(4718592),C(0),T(1),Array(32).fill(0),T(24),(i=65535,b.setInt16(0,i,!1),[y[0],y[1]])],[Te[t.info.codec](t)]);var i},ie=(e,t)=>R(e,[Array(6).fill(0),T(1),T(0),T(0),C(0),T(t.info.numberOfChannels),T(16),T(0),T(0),z(t.info.sampleRate)],[Ce[t.info.codec](t)]),se=e=>N("stts",0,0,[C(e.timeToSampleTable.length),e.timeToSampleTable.map((e=>[C(e.sampleCount),C(e.sampleDelta)]))]),ae=e=>{if(e.samples.every((e=>"key"===e.type)))return null;let t=[...e.samples.entries()].filter((([,e])=>"key"===e.type));return N("stss",0,0,[C(t.length),t.map((([e])=>C(e+1)))])},re=e=>N("stsc",0,0,[C(e.compactlyCodedChunkTable.length),e.compactlyCodedChunkTable.map((e=>[C(e.firstChunk),C(e.samplesPerChunk),C(1)]))]),ne=e=>N("stsz",0,0,[C(0),C(e.samples.length),e.samples.map((e=>C(e.size)))]),oe=e=>e.finalizedChunks.length>0&&M(e.finalizedChunks).offset>=2**32?N("co64",0,0,[C(e.finalizedChunks.length),e.finalizedChunks.map((e=>S(e.offset)))]):N("stco",0,0,[C(e.finalizedChunks.length),e.finalizedChunks.map((e=>C(e.offset)))]),he=e=>N("ctts",0,0,[C(e.compositionTimeOffsetTable.length),e.compositionTimeOffsetTable.map((e=>[C(e.sampleCount),C(e.sampleCompositionTimeOffset)]))]),le=e=>R("mvex",null,e.map(de)),de=e=>N("trex",0,0,[C(e.id),C(1),C(0),C(0),C(0)]),fe=(e,t)=>R("moof",null,[ue(e),...t.map(pe)]),ue=e=>N("mfhd",0,0,[C(e)]),me=e=>{let t=0,i=0,s="delta"===e.type;return i|=+s,t|=s?1:2,t<<24|i<<16},pe=e=>R("traf",null,[ce(e),we(e),ge(e)]),ce=e=>{let t=0;t|=8,t|=16,t|=32,t|=131072;let i=e.currentChunk.samples[1]??e.currentChunk.samples[0],s={duration:i.timescaleUnitsToNextSample,size:i.size,flags:me(i)};return N("tfhd",0,131128,[C(e.id),C(s.duration),C(s.size),C(s.flags)])},we=e=>N("tfdt",1,0,[S(O(e.currentChunk.startTimestamp,e.timescale))]),ge=e=>{let t=e.currentChunk.samples.map((e=>e.timescaleUnitsToNextSample)),i=e.currentChunk.samples.map((e=>e.size)),s=e.currentChunk.samples.map(me),a=e.currentChunk.samples.map((t=>O(t.presentationTimestamp-t.decodeTimestamp,e.timescale))),r=new Set(t),n=new Set(i),o=new Set(s),h=new Set(a),l=2===o.size&&s[0]!==s[1],d=r.size>1,f=n.size>1,u=!l&&o.size>1,m=h.size>1||[...h].some((e=>0!==e)),p=0;return p|=1,p|=4*+l,p|=256*+d,p|=512*+f,p|=1024*+u,p|=2048*+m,N("trun",1,p,[C(e.currentChunk.samples.length),C(e.currentChunk.offset-e.currentChunk.moofOffset||0),l?C(s[0]):[],e.currentChunk.samples.map(((e,r)=>{return[d?C(t[r]):[],f?C(i[r]):[],u?C(s[r]):[],m?(n=a[r],b.setInt32(0,n,!1),[y[0],y[1],y[2],y[3]]):[]];var n}))])},ye=(e,t)=>N("tfra",1,0,[C(e.id),C(63),C(e.finalizedChunks.length),e.finalizedChunks.map((i=>[S(O(i.startTimestamp,e.timescale)),S(i.moofOffset),C(t+1),C(1),C(1)]))]),be=()=>N("mfro",0,0,[C(0)]),ke={avc:"avc1",hevc:"hvc1",vp9:"vp09",av1:"av01"},Te={avc:e=>e.info.decoderConfig&&R("avcC",[...new Uint8Array(e.info.decoderConfig.description)]),hevc:e=>e.info.decoderConfig&&R("hvcC",[...new Uint8Array(e.info.decoderConfig.description)]),vp9:e=>{if(!e.info.decoderConfig)return null;let t=e.info.decoderConfig;if(!t.colorSpace)throw new Error("'colorSpace' is required in the decoder config for VP9.");let i=t.codec.split("."),s=Number(i[1]),a=Number(i[2]),r=0+(Number(i[3])<<4)+Number(t.colorSpace.fullRange);return N("vpcC",1,0,[k(s),k(a),k(r),k(2),k(2),k(2),T(0)])},av1:()=>R("av1C",[129,0,0,0])},ve={aac:"mp4a",opus:"Opus"},Ce={aac:e=>{let t=new Uint8Array(e.info.decoderConfig.description);return N("esds",0,0,[C(58753152),k(32+t.byteLength),T(1),k(0),C(75530368),k(18+t.byteLength),k(64),k(21),v(0),C(130071),C(130071),C(92307584),k(t.byteLength),...t,C(109084800),k(1),k(2)])},opus:e=>{let t=3840,i=0;const s=e.info.decoderConfig?.description;if(s){if(s.byteLength<18)throw new TypeError("Invalid decoder description provided for Opus; must be at least 18 bytes long.");const e=ArrayBuffer.isView(s)?new DataView(s.buffer,s.byteOffset,s.byteLength):new DataView(s);t=e.getUint16(10,!0),i=e.getInt16(14,!0)}return R("dOps",[k(0),k(e.info.numberOfChannels),T(t),C(e.info.sampleRate),x(i),k(0)])}},Se=(Symbol("isTarget"),class{}),xe=class extends Se{constructor(){super(...arguments),this.buffer=null}},ze=class extends Se{constructor(e){if(super(),this.options=e,"object"!=typeof e)throw new TypeError("StreamTarget requires an options object to be passed to its constructor.");if(e.onData){if("function"!=typeof e.onData)throw new TypeError("options.onData, when provided, must be a function.");if(e.onData.length<2)throw new TypeError("options.onData, when provided, must be a function that takes in at least two arguments (data and position). Ignoring the position argument, which specifies the byte offset at which the data is to be written, can lead to broken outputs.")}if(void 0!==e.chunked&&"boolean"!=typeof e.chunked)throw new TypeError("options.chunked, when provided, must be a boolean.");if(void 0!==e.chunkSize&&(!Number.isInteger(e.chunkSize)||e.chunkSize<=0))throw new TypeError("options.chunkSize, when provided, must be a positive integer.")}},Ee=class extends Se{constructor(e,t){if(super(),this.stream=e,this.options=t,!(e instanceof FileSystemWritableFileStream))throw new TypeError("FileSystemWritableFileStreamTarget requires a FileSystemWritableFileStream instance.");if(void 0!==t&&"object"!=typeof t)throw new TypeError("FileSystemWritableFileStreamTarget's options, when provided, must be an object.");if(t&&void 0!==t.chunkSize&&(!Number.isInteger(t.chunkSize)||t.chunkSize<=0))throw new TypeError("options.chunkSize, when provided, must be a positive integer")}},Ae=class{constructor(){this.pos=0,n(this,d,new Uint8Array(8)),n(this,f,new DataView(r(this,d).buffer)),this.offsets=new WeakMap}seek(e){this.pos=e}writeU32(e){r(this,f).setUint32(0,e,!1),this.write(r(this,d).subarray(0,4))}writeU64(e){r(this,f).setUint32(0,Math.floor(e/2**32),!1),r(this,f).setUint32(4,e,!1),this.write(r(this,d).subarray(0,8))}writeAscii(e){for(let t=0;t<e.length;t++)r(this,f).setUint8(t%8,e.charCodeAt(t)),t%8==7&&this.write(r(this,d));e.length%8!=0&&this.write(r(this,d).subarray(0,e.length%8))}writeBox(e){if(this.offsets.set(e,this.pos),e.contents&&!e.children)this.writeBoxHeader(e,e.size??e.contents.byteLength+8),this.write(e.contents);else{let t=this.pos;if(this.writeBoxHeader(e,0),e.contents&&this.write(e.contents),e.children)for(let t of e.children)t&&this.writeBox(t);let i=this.pos,s=e.size??i-t;this.seek(t),this.writeBoxHeader(e,s),this.seek(i)}}writeBoxHeader(e,t){this.writeU32(e.largeSize?1:t),this.writeAscii(e.type),e.largeSize&&this.writeU64(t)}measureBoxHeader(e){return 8+(e.largeSize?8:0)}patchBox(e){let t=this.pos;this.seek(this.offsets.get(e)),this.writeBox(e),this.seek(t)}measureBox(e){if(e.contents&&!e.children){return this.measureBoxHeader(e)+e.contents.byteLength}{let t=this.measureBoxHeader(e);if(e.contents&&(t+=e.contents.byteLength),e.children)for(let i of e.children)i&&(t+=this.measureBox(i));return t}}};d=new WeakMap,f=new WeakMap;var Me,We,Oe=class extends Ae{constructor(e){super(),n(this,w),n(this,u,void 0),n(this,m,new ArrayBuffer(65536)),n(this,p,new Uint8Array(r(this,m))),n(this,c,0),o(this,u,e)}write(e){h(this,w,g).call(this,this.pos+e.byteLength),r(this,p).set(e,this.pos),this.pos+=e.byteLength,o(this,c,Math.max(r(this,c),this.pos))}finalize(){h(this,w,g).call(this,this.pos),r(this,u).buffer=r(this,m).slice(0,Math.max(r(this,c),this.pos))}};u=new WeakMap,m=new WeakMap,p=new WeakMap,c=new WeakMap,w=new WeakSet,g=function(e){let t=r(this,m).byteLength;for(;t<e;)t*=2;if(t===r(this,m).byteLength)return;let i=new ArrayBuffer(t),s=new Uint8Array(i);s.set(r(this,p),0),o(this,m,i),o(this,p,s)};var Be=class extends Ae{constructor(e){super(),n(this,Me,void 0),n(this,We,[]),o(this,Me,e)}write(e){r(this,We).push({data:e.slice(),start:this.pos}),this.pos+=e.byteLength}flush(){if(0===r(this,We).length)return;let e=[],t=[...r(this,We)].sort(((e,t)=>e.start-t.start));e.push({start:t[0].start,size:t[0].data.byteLength});for(let i=1;i<t.length;i++){let s=e[e.length-1],a=t[i];a.start<=s.start+s.size?s.size=Math.max(s.size,a.start+a.data.byteLength-s.start):e.push({start:a.start,size:a.data.byteLength})}for(let t of e){t.data=new Uint8Array(t.size);for(let e of r(this,We))t.start<=e.start&&e.start<t.start+t.size&&t.data.set(e.data,e.start-t.start);r(this,Me).options.onData?.(t.data,t.start)}r(this,We).length=0}finalize(){}};Me=new WeakMap,We=new WeakMap;var Ue,je,De,Ie,Re,Ne,Ve,Le,Fe,$e,Pe,He=class extends Ae{constructor(e){if(super(),n(this,Ie),n(this,Ne),n(this,Le),n(this,$e),n(this,Ue,void 0),n(this,je,void 0),n(this,De,[]),o(this,Ue,e),o(this,je,e.options?.chunkSize??16777216),!Number.isInteger(r(this,je))||r(this,je)<1024)throw new Error("Invalid StreamTarget options: chunkSize must be an integer not smaller than 1024.")}write(e){h(this,Ie,Re).call(this,e,this.pos),h(this,$e,Pe).call(this),this.pos+=e.byteLength}finalize(){h(this,$e,Pe).call(this,!0)}};Ue=new WeakMap,je=new WeakMap,De=new WeakMap,Ie=new WeakSet,Re=function(e,t){let i=r(this,De).findIndex((e=>e.start<=t&&t<e.start+r(this,je)));-1===i&&(i=h(this,Le,Fe).call(this,t));let s=r(this,De)[i],a=t-s.start,n=e.subarray(0,Math.min(r(this,je)-a,e.byteLength));s.data.set(n,a);let o={start:a,end:a+n.byteLength};if(h(this,Ne,Ve).call(this,s,o),0===s.written[0].start&&s.written[0].end===r(this,je)&&(s.shouldFlush=!0),r(this,De).length>2){for(let e=0;e<r(this,De).length-1;e++)r(this,De)[e].shouldFlush=!0;h(this,$e,Pe).call(this)}n.byteLength<e.byteLength&&h(this,Ie,Re).call(this,e.subarray(n.byteLength),t+n.byteLength)},Ne=new WeakSet,Ve=function(e,t){let i=0,s=e.written.length-1,a=-1;for(;i<=s;){let r=Math.floor(i+(s-i+1)/2);e.written[r].start<=t.start?(i=r+1,a=r):s=r-1}for(e.written.splice(a+1,0,t),(-1===a||e.written[a].end<t.start)&&a++;a<e.written.length-1&&e.written[a].end>=e.written[a+1].start;)e.written[a].end=Math.max(e.written[a].end,e.written[a+1].end),e.written.splice(a+1,1)},Le=new WeakSet,Fe=function(e){let t={start:Math.floor(e/r(this,je))*r(this,je),data:new Uint8Array(r(this,je)),written:[],shouldFlush:!1};return r(this,De).push(t),r(this,De).sort(((e,t)=>e.start-t.start)),r(this,De).indexOf(t)},$e=new WeakSet,Pe=function(e=!1){for(let t=0;t<r(this,De).length;t++){let i=r(this,De)[t];if(i.shouldFlush||e){for(let e of i.written)r(this,Ue).options.onData?.(i.data.subarray(e.start,e.end),i.start+e.start);r(this,De).splice(t--,1)}}};var _e,qe,Ge,Je,Ke,Qe,Xe,Ye,Ze,et,tt,it,st,at,rt,nt,ot,ht,lt,dt,ft,ut,mt,pt,ct,wt,gt,yt,bt,kt,Tt,vt,Ct,St,xt,zt,Et,At=class extends He{constructor(e){super(new ze({onData:(t,i)=>e.stream.write({type:"write",data:t,position:i}),chunkSize:e.options?.chunkSize}))}},Mt=1e3,Wt=["avc","hevc","vp9","av1"],Ot=["aac","opus"],Bt=["strict","offset","cross-track-offset"],Ut=class{constructor(e){if(n(this,st),n(this,rt),n(this,ot),n(this,lt),n(this,ft),n(this,mt),n(this,ct),n(this,gt),n(this,bt),n(this,Tt),n(this,Ct),n(this,xt),n(this,_e,void 0),n(this,qe,void 0),n(this,Ge,void 0),n(this,Je,void 0),n(this,Ke,null),n(this,Qe,null),n(this,Xe,Math.floor(Date.now()/1e3)+2082844800),n(this,Ye,[]),n(this,Ze,1),n(this,et,[]),n(this,tt,[]),n(this,it,!1),h(this,st,at).call(this,e),e.video=D(e.video),e.audio=D(e.audio),e.fastStart=D(e.fastStart),this.target=e.target,o(this,_e,{firstTimestampBehavior:"strict",...e}),e.target instanceof xe)o(this,qe,new Oe(e.target));else if(e.target instanceof ze)o(this,qe,e.target.options?.chunked?new He(e.target):new Be(e.target));else{if(!(e.target instanceof Ee))throw new Error(`Invalid target: ${e.target}`);o(this,qe,new At(e.target))}h(this,lt,dt).call(this),h(this,rt,nt).call(this)}addVideoChunk(e,t,i,s){if(!(e instanceof EncodedVideoChunk))throw new TypeError("addVideoChunk's first argument (sample) must be of type EncodedVideoChunk.");if(t&&"object"!=typeof t)throw new TypeError("addVideoChunk's second argument (meta), when provided, must be an object.");if(void 0!==i&&(!Number.isFinite(i)||i<0))throw new TypeError("addVideoChunk's third argument (timestamp), when provided, must be a non-negative real number.");if(void 0!==s&&!Number.isFinite(s))throw new TypeError("addVideoChunk's fourth argument (compositionTimeOffset), when provided, must be a real number.");let a=new Uint8Array(e.byteLength);e.copyTo(a),this.addVideoChunkRaw(a,e.type,i??e.timestamp,e.duration,t,s)}addVideoChunkRaw(e,t,i,s,a,n){if(!(e instanceof Uint8Array))throw new TypeError("addVideoChunkRaw's first argument (data) must be an instance of Uint8Array.");if("key"!==t&&"delta"!==t)throw new TypeError("addVideoChunkRaw's second argument (type) must be either 'key' or 'delta'.");if(!Number.isFinite(i)||i<0)throw new TypeError("addVideoChunkRaw's third argument (timestamp) must be a non-negative real number.");if(!Number.isFinite(s)||s<0)throw new TypeError("addVideoChunkRaw's fourth argument (duration) must be a non-negative real number.");if(a&&"object"!=typeof a)throw new TypeError("addVideoChunkRaw's fifth argument (meta), when provided, must be an object.");if(void 0!==n&&!Number.isFinite(n))throw new TypeError("addVideoChunkRaw's sixth argument (compositionTimeOffset), when provided, must be a real number.");if(h(this,xt,zt).call(this),!r(this,_e).video)throw new Error("No video track declared.");if("object"==typeof r(this,_e).fastStart&&r(this,Ke).samples.length===r(this,_e).fastStart.expectedVideoChunks)throw new Error(`Cannot add more video chunks than specified in 'fastStart' (${r(this,_e).fastStart.expectedVideoChunks}).`);let o=h(this,mt,pt).call(this,r(this,Ke),e,t,i,s,a,n);if("fragmented"===r(this,_e).fastStart&&r(this,Qe)){for(;r(this,tt).length>0&&r(this,tt)[0].decodeTimestamp<=o.decodeTimestamp;){let e=r(this,tt).shift();h(this,ct,wt).call(this,r(this,Qe),e)}o.decodeTimestamp<=r(this,Qe).lastDecodeTimestamp?h(this,ct,wt).call(this,r(this,Ke),o):r(this,et).push(o)}else h(this,ct,wt).call(this,r(this,Ke),o)}addAudioChunk(e,t,i){if(!(e instanceof EncodedAudioChunk))throw new TypeError("addAudioChunk's first argument (sample) must be of type EncodedAudioChunk.");if(t&&"object"!=typeof t)throw new TypeError("addAudioChunk's second argument (meta), when provided, must be an object.");if(void 0!==i&&(!Number.isFinite(i)||i<0))throw new TypeError("addAudioChunk's third argument (timestamp), when provided, must be a non-negative real number.");let s=new Uint8Array(e.byteLength);e.copyTo(s),this.addAudioChunkRaw(s,e.type,i??e.timestamp,e.duration,t)}addAudioChunkRaw(e,t,i,s,a){if(!(e instanceof Uint8Array))throw new TypeError("addAudioChunkRaw's first argument (data) must be an instance of Uint8Array.");if("key"!==t&&"delta"!==t)throw new TypeError("addAudioChunkRaw's second argument (type) must be either 'key' or 'delta'.");if(!Number.isFinite(i)||i<0)throw new TypeError("addAudioChunkRaw's third argument (timestamp) must be a non-negative real number.");if(!Number.isFinite(s)||s<0)throw new TypeError("addAudioChunkRaw's fourth argument (duration) must be a non-negative real number.");if(a&&"object"!=typeof a)throw new TypeError("addAudioChunkRaw's fifth argument (meta), when provided, must be an object.");if(h(this,xt,zt).call(this),!r(this,_e).audio)throw new Error("No audio track declared.");if("object"==typeof r(this,_e).fastStart&&r(this,Qe).samples.length===r(this,_e).fastStart.expectedAudioChunks)throw new Error(`Cannot add more audio chunks than specified in 'fastStart' (${r(this,_e).fastStart.expectedAudioChunks}).`);let n=h(this,mt,pt).call(this,r(this,Qe),e,t,i,s,a);if("fragmented"===r(this,_e).fastStart&&r(this,Ke)){for(;r(this,et).length>0&&r(this,et)[0].decodeTimestamp<=n.decodeTimestamp;){let e=r(this,et).shift();h(this,ct,wt).call(this,r(this,Ke),e)}n.decodeTimestamp<=r(this,Ke).lastDecodeTimestamp?h(this,ct,wt).call(this,r(this,Qe),n):r(this,tt).push(n)}else h(this,ct,wt).call(this,r(this,Qe),n)}finalize(){if(r(this,it))throw new Error("Cannot finalize a muxer more than once.");if("fragmented"===r(this,_e).fastStart){for(let e of r(this,et))h(this,ct,wt).call(this,r(this,Ke),e);for(let e of r(this,tt))h(this,ct,wt).call(this,r(this,Qe),e);h(this,Tt,vt).call(this,!1)}else r(this,Ke)&&h(this,bt,kt).call(this,r(this,Ke)),r(this,Qe)&&h(this,bt,kt).call(this,r(this,Qe));let e=[r(this,Ke),r(this,Qe)].filter(Boolean);if("in-memory"===r(this,_e).fastStart){let t;for(let i=0;i<2;i++){let i=L(e,r(this,Xe)),s=r(this,qe).measureBox(i);t=r(this,qe).measureBox(r(this,Je));let a=r(this,qe).pos+s+t;for(let e of r(this,Ye)){e.offset=a;for(let{data:i}of e.samples)a+=i.byteLength,t+=i.byteLength}if(a<2**32)break;t>=2**32&&(r(this,Je).largeSize=!0)}let i=L(e,r(this,Xe));r(this,qe).writeBox(i),r(this,Je).size=t,r(this,qe).writeBox(r(this,Je));for(let e of r(this,Ye))for(let t of e.samples)r(this,qe).write(t.data),t.data=null}else if("fragmented"===r(this,_e).fastStart){let t=r(this,qe).pos,i=(e=>R("mfra",null,[...e.map(ye),be()]))(e);r(this,qe).writeBox(i);let s=r(this,qe).pos-t;r(this,qe).seek(r(this,qe).pos-4),r(this,qe).writeU32(s)}else{let t=r(this,qe).offsets.get(r(this,Je)),i=r(this,qe).pos-t;r(this,Je).size=i,r(this,Je).largeSize=i>=2**32,r(this,qe).patchBox(r(this,Je));let s=L(e,r(this,Xe));if("object"==typeof r(this,_e).fastStart){r(this,qe).seek(r(this,Ge)),r(this,qe).writeBox(s);let e=t-r(this,qe).pos;r(this,qe).writeBox({type:"free",size:e})}else r(this,qe).writeBox(s)}h(this,Ct,St).call(this),r(this,qe).finalize(),o(this,it,!0)}};return _e=new WeakMap,qe=new WeakMap,Ge=new WeakMap,Je=new WeakMap,Ke=new WeakMap,Qe=new WeakMap,Xe=new WeakMap,Ye=new WeakMap,Ze=new WeakMap,et=new WeakMap,tt=new WeakMap,it=new WeakMap,st=new WeakSet,at=function(e){if("object"!=typeof e)throw new TypeError("The muxer requires an options object to be passed to its constructor.");if(!(e.target instanceof Se))throw new TypeError("The target must be provided and an instance of Target.");if(e.video){if(!Wt.includes(e.video.codec))throw new TypeError(`Unsupported video codec: ${e.video.codec}`);if(!Number.isInteger(e.video.width)||e.video.width<=0)throw new TypeError(`Invalid video width: ${e.video.width}. Must be a positive integer.`);if(!Number.isInteger(e.video.height)||e.video.height<=0)throw new TypeError(`Invalid video height: ${e.video.height}. Must be a positive integer.`);const t=e.video.rotation;if("number"==typeof t&&![0,90,180,270].includes(t))throw new TypeError(`Invalid video rotation: ${t}. Has to be 0, 90, 180 or 270.`);if(Array.isArray(t)&&(9!==t.length||t.some((e=>"number"!=typeof e))))throw new TypeError(`Invalid video transformation matrix: ${t.join()}`);if(void 0!==e.video.frameRate&&(!Number.isInteger(e.video.frameRate)||e.video.frameRate<=0))throw new TypeError(`Invalid video frame rate: ${e.video.frameRate}. Must be a positive integer.`)}if(e.audio){if(!Ot.includes(e.audio.codec))throw new TypeError(`Unsupported audio codec: ${e.audio.codec}`);if(!Number.isInteger(e.audio.numberOfChannels)||e.audio.numberOfChannels<=0)throw new TypeError(`Invalid number of audio channels: ${e.audio.numberOfChannels}. Must be a positive integer.`);if(!Number.isInteger(e.audio.sampleRate)||e.audio.sampleRate<=0)throw new TypeError(`Invalid audio sample rate: ${e.audio.sampleRate}. Must be a positive integer.`)}if(e.firstTimestampBehavior&&!Bt.includes(e.firstTimestampBehavior))throw new TypeError(`Invalid first timestamp behavior: ${e.firstTimestampBehavior}`);if("object"==typeof e.fastStart){if(e.video){if(void 0===e.fastStart.expectedVideoChunks)throw new TypeError("'fastStart' is an object but is missing property 'expectedVideoChunks'.");if(!Number.isInteger(e.fastStart.expectedVideoChunks)||e.fastStart.expectedVideoChunks<0)throw new TypeError("'expectedVideoChunks' must be a non-negative integer.")}if(e.audio){if(void 0===e.fastStart.expectedAudioChunks)throw new TypeError("'fastStart' is an object but is missing property 'expectedAudioChunks'.");if(!Number.isInteger(e.fastStart.expectedAudioChunks)||e.fastStart.expectedAudioChunks<0)throw new TypeError("'expectedAudioChunks' must be a non-negative integer.")}}else if(![!1,"in-memory","fragmented"].includes(e.fastStart))throw new TypeError("'fastStart' option must be false, 'in-memory', 'fragmented' or an object.")},rt=new WeakSet,nt=function(){var e;if(r(this,qe).writeBox((e={holdsAvc:"avc"===r(this,_e).video?.codec,fragmented:"fragmented"===r(this,_e).fastStart}).fragmented?R("ftyp",[A("iso5"),C(512),A("iso5"),A("iso6"),A("mp41")]):R("ftyp",[A("isom"),C(512),A("isom"),e.holdsAvc?A("avc1"):[],A("mp41")])),o(this,Ge,r(this,qe).pos),"in-memory"===r(this,_e).fastStart)o(this,Je,V(!1));else if("fragmented"===r(this,_e).fastStart);else{if("object"==typeof r(this,_e).fastStart){let e=h(this,ot,ht).call(this);r(this,qe).seek(r(this,qe).pos+e)}o(this,Je,V(!0)),r(this,qe).writeBox(r(this,Je))}h(this,Ct,St).call(this)},ot=new WeakSet,ht=function(){if("object"!=typeof r(this,_e).fastStart)return;let e=0,t=[r(this,_e).fastStart.expectedVideoChunks,r(this,_e).fastStart.expectedAudioChunks];for(let i of t)i&&(e+=8*Math.ceil(2/3*i),e+=4*i,e+=12*Math.ceil(2/3*i),e+=4*i,e+=8*i);return e+=4096,e},lt=new WeakSet,dt=function(){if(r(this,_e).video&&o(this,Ke,{id:1,info:{type:"video",codec:r(this,_e).video.codec,width:r(this,_e).video.width,height:r(this,_e).video.height,rotation:r(this,_e).video.rotation??0,decoderConfig:null},timescale:r(this,_e).video.frameRate??57600,samples:[],finalizedChunks:[],currentChunk:null,firstDecodeTimestamp:void 0,lastDecodeTimestamp:-1,timeToSampleTable:[],compositionTimeOffsetTable:[],lastTimescaleUnits:null,lastSample:null,compactlyCodedChunkTable:[]}),r(this,_e).audio&&(o(this,Qe,{id:r(this,_e).video?2:1,info:{type:"audio",codec:r(this,_e).audio.codec,numberOfChannels:r(this,_e).audio.numberOfChannels,sampleRate:r(this,_e).audio.sampleRate,decoderConfig:null},timescale:r(this,_e).audio.sampleRate,samples:[],finalizedChunks:[],currentChunk:null,firstDecodeTimestamp:void 0,lastDecodeTimestamp:-1,timeToSampleTable:[],compositionTimeOffsetTable:[],lastTimescaleUnits:null,lastSample:null,compactlyCodedChunkTable:[]}),"aac"===r(this,_e).audio.codec)){let e=h(this,ft,ut).call(this,2,r(this,_e).audio.sampleRate,r(this,_e).audio.numberOfChannels);r(this,Qe).info.decoderConfig={codec:r(this,_e).audio.codec,description:e,numberOfChannels:r(this,_e).audio.numberOfChannels,sampleRate:r(this,_e).audio.sampleRate}}},ft=new WeakSet,ut=function(e,t,i){let s=[96e3,88200,64e3,48e3,44100,32e3,24e3,22050,16e3,12e3,11025,8e3,7350].indexOf(t),a=i,r="";r+=e.toString(2).padStart(5,"0"),r+=s.toString(2).padStart(4,"0"),15===s&&(r+=t.toString(2).padStart(24,"0")),r+=a.toString(2).padStart(4,"0");let n=8*Math.ceil(r.length/8);r=r.padEnd(n,"0");let o=new Uint8Array(r.length/8);for(let e=0;e<r.length;e+=8)o[e/8]=parseInt(r.slice(e,e+8),2);return o},mt=new WeakSet,pt=function(e,t,i,s,a,r,n){let o=s/1e6,l=(s-(n??0))/1e6,d=a/1e6,f=h(this,gt,yt).call(this,o,l,e);return o=f.presentationTimestamp,l=f.decodeTimestamp,r?.decoderConfig&&(null===e.info.decoderConfig?e.info.decoderConfig=r.decoderConfig:Object.assign(e.info.decoderConfig,r.decoderConfig)),{presentationTimestamp:o,decodeTimestamp:l,duration:d,data:t,size:t.byteLength,type:i,timescaleUnitsToNextSample:O(d,e.timescale)}},ct=new WeakSet,wt=function(e,t){"fragmented"!==r(this,_e).fastStart&&e.samples.push(t);const i=O(t.presentationTimestamp-t.decodeTimestamp,e.timescale);if(null!==e.lastTimescaleUnits){let s=O(t.decodeTimestamp,e.timescale,!1),a=Math.round(s-e.lastTimescaleUnits);if(e.lastTimescaleUnits+=a,e.lastSample.timescaleUnitsToNextSample=a,"fragmented"!==r(this,_e).fastStart){let t=M(e.timeToSampleTable);1===t.sampleCount?(t.sampleDelta=a,t.sampleCount++):t.sampleDelta===a?t.sampleCount++:(t.sampleCount--,e.timeToSampleTable.push({sampleCount:2,sampleDelta:a}));const s=M(e.compositionTimeOffsetTable);s.sampleCompositionTimeOffset===i?s.sampleCount++:e.compositionTimeOffsetTable.push({sampleCount:1,sampleCompositionTimeOffset:i})}}else e.lastTimescaleUnits=0,"fragmented"!==r(this,_e).fastStart&&(e.timeToSampleTable.push({sampleCount:1,sampleDelta:O(t.duration,e.timescale)}),e.compositionTimeOffsetTable.push({sampleCount:1,sampleCompositionTimeOffset:i}));e.lastSample=t;let s=!1;if(e.currentChunk){let i=t.presentationTimestamp-e.currentChunk.startTimestamp;if("fragmented"===r(this,_e).fastStart){e===(r(this,Ke)??r(this,Qe))&&"key"===t.type&&i>=1&&(s=!0,h(this,Tt,vt).call(this))}else s=i>=.5}else s=!0;s&&(e.currentChunk&&h(this,bt,kt).call(this,e),e.currentChunk={startTimestamp:t.presentationTimestamp,samples:[]}),e.currentChunk.samples.push(t)},gt=new WeakSet,yt=function(e,t,i){const s="strict"===r(this,_e).firstTimestampBehavior,a=-1===i.lastDecodeTimestamp;if(s&&a&&0!==t)throw new Error(`The first chunk for your media track must have a timestamp of 0 (received DTS=${t}).Non-zero first timestamps are often caused by directly piping frames or audio data from a MediaStreamTrack into the encoder. Their timestamps are typically relative to the age of thedocument, which is probably what you want.\n\nIf you want to offset all timestamps of a track such that the first one is zero, set firstTimestampBehavior: 'offset' in the options.\n`);if("offset"===r(this,_e).firstTimestampBehavior||"cross-track-offset"===r(this,_e).firstTimestampBehavior){let s;void 0===i.firstDecodeTimestamp&&(i.firstDecodeTimestamp=t),s="offset"===r(this,_e).firstTimestampBehavior?i.firstDecodeTimestamp:Math.min(r(this,Ke)?.firstDecodeTimestamp??1/0,r(this,Qe)?.firstDecodeTimestamp??1/0),t-=s,e-=s}if(t<i.lastDecodeTimestamp)throw new Error(`Timestamps must be monotonically increasing (DTS went from ${1e6*i.lastDecodeTimestamp} to ${1e6*t}).`);return i.lastDecodeTimestamp=t,{presentationTimestamp:e,decodeTimestamp:t}},bt=new WeakSet,kt=function(e){if("fragmented"===r(this,_e).fastStart)throw new Error("Can't finalize individual chunks if 'fastStart' is set to 'fragmented'.");if(e.currentChunk)if(e.finalizedChunks.push(e.currentChunk),r(this,Ye).push(e.currentChunk),0!==e.compactlyCodedChunkTable.length&&M(e.compactlyCodedChunkTable).samplesPerChunk===e.currentChunk.samples.length||e.compactlyCodedChunkTable.push({firstChunk:e.finalizedChunks.length,samplesPerChunk:e.currentChunk.samples.length}),"in-memory"!==r(this,_e).fastStart){e.currentChunk.offset=r(this,qe).pos;for(let t of e.currentChunk.samples)r(this,qe).write(t.data),t.data=null;h(this,Ct,St).call(this)}else e.currentChunk.offset=0},Tt=new WeakSet,vt=function(e=!0){if("fragmented"!==r(this,_e).fastStart)throw new Error("Can't finalize a fragment unless 'fastStart' is set to 'fragmented'.");let t=[r(this,Ke),r(this,Qe)].filter((e=>e&&e.currentChunk));if(0===t.length)return;let i=(s=this,a=Ze,{set _(e){o(s,a,e,n)},get _(){return r(s,a,l)}})._++;var s,a,n,l;if(1===i){let e=L(t,r(this,Xe),!0);r(this,qe).writeBox(e)}let d=r(this,qe).pos,f=fe(i,t);r(this,qe).writeBox(f);{let e=V(!1),i=0;for(let e of t)for(let t of e.currentChunk.samples)i+=t.size;let s=r(this,qe).measureBox(e)+i;s>=2**32&&(e.largeSize=!0,s=r(this,qe).measureBox(e)+i),e.size=s,r(this,qe).writeBox(e)}for(let e of t){e.currentChunk.offset=r(this,qe).pos,e.currentChunk.moofOffset=d;for(let t of e.currentChunk.samples)r(this,qe).write(t.data),t.data=null}let u=r(this,qe).pos;r(this,qe).seek(r(this,qe).offsets.get(f));let m=fe(i,t);r(this,qe).writeBox(m),r(this,qe).seek(u);for(let e of t)e.finalizedChunks.push(e.currentChunk),r(this,Ye).push(e.currentChunk),e.currentChunk=null;e&&h(this,Ct,St).call(this)},Ct=new WeakSet,St=function(){r(this,qe)instanceof Be&&r(this,qe).flush()},xt=new WeakSet,zt=function(){if(r(this,it))throw new Error("Cannot add new video or audio chunks after the file has been finalized.")},Et=l,((a,r,n,o)=>{if(r&&"object"==typeof r||"function"==typeof r)for(let h of i(r))s.call(a,h)||h===n||e(a,h,{get:()=>r[h],enumerable:!(o=t(r,h))||o.enumerable});return a})(e({},"__esModule",{value:!0}),Et)})();"object"==typeof module&&"object"==typeof module.exports&&Object.assign(module.exports,Mp4Muxer);
-</script>
 <script>
-const W=1920,H=1080,HOP=0.05;
-const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
-const player=document.getElementById('player');
-const lyricsEl=document.getElementById('lyrics');
-const statusEl=document.getElementById('status');
-const accentIn=document.getElementById('accentIn');
-const setStatus=s=>statusEl.textContent=s;
+// YAHAN APNA APPS SCRIPT WEB APP URL (/exec) PASTE KAREIN:
+const SCRIPT_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
 
-let bgImg=null, bgBlur=null, audioCtx=null, analyser=null, dest=null, decoded=null;
-let freq=new Uint8Array(512);
-let lines=[];             // {t,end,text}
-let venv=null, vact=null, vcum=null, audioFile=null; // vocal analysis (50ms frames)
-let recorder=null, chunks=[], syncing=false, syncIdx=0, rawLines=[];
+let CFG = null, page = 'mark', curCo = null, selCo = null, selDate = null;
+const CACHE = { rep: {}, pt: {}, sum: {} };
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cls = s => 's-' + String(s).replace(/\s/g, '');
+const money = n => '₹' + Number(n).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
-/* ================= THEMES ================= */
-const THEMES={
-  gold:   {name:'Gold Karaoke', desc:'Neeche bold line, gold fill, beat bars', accent:'#f2b544'},
-  neon:   {name:'Neon Night',   desc:'Beech mein glowing outline text', accent:'#ff2fd0'},
-  cinema: {name:'Cinematic',    desc:'Letterbox, italic serif, word fade', accent:'#e9d8b4'},
-  pop:    {name:'Word Pop',     desc:'Reels style — ek-ek word pop', accent:'#ffe600'},
-  scroll: {name:'Lyrics Scroll',desc:'Cover left, scrolling lines right', accent:'#ffffff'},
-  circle: {name:'Circle Beat',  desc:'Gol photo + circular visualizer', accent:'#3ee0ff'},
-};
-let theme='gold';
-const themesEl=document.getElementById('themes');
-for(const [id,t] of Object.entries(THEMES)){
-  const b=document.createElement('button'); b.type='button'; b.className='theme'; b.dataset.id=id;
-  b.innerHTML=`<b>${t.name}</b><small>${t.desc}</small>`;
-  b.onclick=()=>{theme=id; accentIn.value=t.accent; markTheme(); redraw();};
-  themesEl.appendChild(b);
-}
-function markTheme(){ themesEl.querySelectorAll('.theme').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===theme)); }
-markTheme();
-accentIn.oninput=redraw;
-document.getElementById('accentReset').onclick=()=>{accentIn.value=THEMES[theme].accent; redraw();};
-
-/* ================= INPUTS ================= */
-document.getElementById('audioIn').onchange=async e=>{
-  const f=e.target.files[0]; if(!f) return;
-  audioFile=f; player.src=URL.createObjectURL(f);
-  setStatus('Song load ho gaya: '+f.name+' — vocals analyse ho rahe hain…');
-  try{ await analyzeVocals(await f.arrayBuffer()); setStatus('Song ready: '+f.name+'. Ab Auto Sync ya Tap Sync karein.'); }
-  catch(err){ venv=null; setStatus('Song load ho gaya (analysis nahi ho paya: '+err.message+'). Tap Sync use karein.'); }
-  parse(); redraw();
-};
-document.getElementById('imgIn').onchange=e=>{
-  const f=e.target.files[0]; if(!f) return;
-  const im=new Image();
-  im.onload=()=>{
-    bgImg=im;
-    bgBlur=document.createElement('canvas'); bgBlur.width=W/2; bgBlur.height=H/2;
-    const b=bgBlur.getContext('2d'); b.filter='blur(18px) brightness(0.55)';
-    const s=Math.max(W/2/im.width,H/2/im.height)*1.1;
-    b.drawImage(im,(W/2-im.width*s)/2,(H/2-im.height*s)/2,im.width*s,im.height*s);
-    redraw();
-  };
-  im.src=URL.createObjectURL(f);
-};
-lyricsEl.addEventListener('input',()=>{parse();redraw();});
-
-/* ================= LYRICS PARSING ================= */
-const isHeading=s=>/^\[(intro|verse|chorus|bridge|outro|hook|pre-?chorus|refrain|interlude)[^\]]*\]$/i.test(s);
-const stripTime=s=>s.replace(/^\[\d+:\d+(?:\.\d+)?\]\s*/,'');
-function cleanLines(){ return lyricsEl.value.split('\n').map(s=>s.trim()).filter(s=>s&&!isHeading(s)); }
-const fmt=t=>{const m=Math.floor(t/60), s=(t-m*60).toFixed(2).padStart(5,'0'); return `[${String(m).padStart(2,'0')}:${s}]`;};
-function parse(){
-  lines=[];
-  for(const s of cleanLines()){
-    const m=s.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
-    if(m) lines.push({t:+m[1]*60+ +m[2], text:m[3]});
+async function apiGet(params) {
+  if (!SCRIPT_URL || SCRIPT_URL.includes('YOUR_APPS_SCRIPT')) {
+    throw new Error('Please paste your Apps Script Web App URL in SCRIPT_URL inside index.html.');
   }
-  lines.sort((a,b)=>a.t-b.t);
-  const dur=player.duration||1e9;
-  lines.forEach((L,i)=>{
-    const nx=i+1<lines.length?lines[i+1].t:Math.min(L.t+8,dur);
-    let end=nx;
-    if(vact){ // end the line early if the singer stops for a while
-      let f=Math.floor((L.t+1.2)/HOP), quiet=0;
-      for(;f<vact.length && f*HOP<nx;f++){
-        if(!vact[f]){ if(++quiet>=30){ end=Math.min(nx,(f-30)*HOP+0.7); break; } } else quiet=0;
-      }
-    }
-    L.end=Math.max(L.t+1,end);
+  const url = SCRIPT_URL + '?' + new URLSearchParams(params).toString();
+  const res = await fetch(url);
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+
+async function apiPost(payload) {
+  if (!SCRIPT_URL || SCRIPT_URL.includes('YOUR_APPS_SCRIPT')) {
+    throw new Error('Please paste your Apps Script Web App URL in SCRIPT_URL inside index.html.');
+  }
+  const res = await fetch(SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
   });
-  return lines.length>0;
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  return data;
 }
 
-/* ================= VOCAL ANALYSIS + AUTO SYNC ================= */
-async function analyzeVocals(buf){
-  let tmp; try{ tmp=new (window.AudioContext||window.webkitAudioContext)({sampleRate:48000}); }catch(e){ tmp=new (window.AudioContext||window.webkitAudioContext)(); }
-  const ab=await tmp.decodeAudioData(buf); tmp.close(); decoded=ab;
-  const SR=16000, off=new OfflineAudioContext(2,Math.ceil(ab.duration*SR),SR);
-  const src=off.createBufferSource(); src.buffer=ab;
-  const sp=off.createChannelSplitter(2), mg=off.createChannelMerger(2);
-  src.connect(sp);
-  const stereo=ab.numberOfChannels>1;
-  const g=(v)=>{const n=off.createGain(); n.gain.value=v; return n;};
-  const lm=g(.5), rm=g(stereo?.5:0), ls=g(stereo?.5:0), rs=g(stereo?-.5:0);
-  sp.connect(lm,0); sp.connect(rm,stereo?1:0); sp.connect(ls,0); sp.connect(rs,stereo?1:0);
-  lm.connect(mg,0,0); rm.connect(mg,0,0); ls.connect(mg,0,1); rs.connect(mg,0,1);
-  const hp=off.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=250;
-  const lp=off.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3500;
-  mg.connect(hp); hp.connect(lp); lp.connect(off.destination);
-  src.start();
-  const r=await off.startRendering();
-  const mid=r.getChannelData(0), side=r.getChannelData(1), hop=SR*HOP, n=Math.floor(mid.length/hop);
-  venv=new Float32Array(n);
-  for(let i=0;i<n;i++){
-    let a=0,b=0;
-    for(let j=i*hop;j<(i+1)*hop;j++){a+=mid[j]*mid[j]; b+=side[j]*side[j];}
-    const em=Math.sqrt(a/hop), es=Math.sqrt(b/hop);
-    venv[i]=Math.max(em-0.7*es, em*0.15); // centre-panned energy ≈ vocals
+function toast(m, ms = 3500){ const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', ms); }
+function toggleSide(){ $('#side').classList.toggle('open'); }
+function closeSide(){ $('#side').classList.remove('open'); }
+function ymNow(){ return CFG.today.slice(0, 7); }
+function toMin(s){ if (!s) return null; const m = /^(\d{1,2}):(\d{2})/.exec(s); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+function minStr(m){ if (m == null) return ''; let h = Math.floor(m / 60); const mi = m % 60, ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0') + ' ' + ap; }
+function minVal(m){ if (m == null) return ''; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+const dmy = s => s.split('-').reverse().join('-');
+
+async function boot(){
+  try { CFG = await apiGet({ action: 'init' }); } catch(e){
+    $('#main').innerHTML = '<div class="card">Error: ' + esc(e.message || e) + '</div>';
+    return;
   }
-  const db=Array.from(venv,v=>20*Math.log10(v+1e-6));
-  const sm=db.map((v,i)=>(db[Math.max(0,i-1)]+v+db[Math.min(n-1,i+1)])/3);
-  const sorted=[...sm].sort((a,b)=>a-b), thr=sorted[Math.floor(n*.92)]-18;
-  vact=new Uint8Array(n); for(let i=0;i<n;i++) vact[i]=sm[i]>thr?1:0;
-  fillRuns(vact,0,6); fillRuns(vact,1,6);
-  vcum=new Float64Array(n+1); for(let i=0;i<n;i++) vcum[i+1]=vcum[i]+(vact[i]?venv[i]:0);
-  venv.sm=sm;
-}
-function fillRuns(a,val,maxLen){ // flip short runs of `val` (gaps or blips)
-  let i=0; while(i<a.length){ let j=i; while(j<a.length&&a[j]===a[i]) j++;
-    if(a[i]===val && j-i<maxLen && i>0 && j<a.length) a.fill(1-val,i,j); i=j; }
-}
-function autoSync(){
-  const ls=cleanLines().map(stripTime);
-  if(!venv){ setStatus('Pehle song daaliye (analysis complete hone dijiye).'); return; }
-  if(!ls.length){ setStatus('Pehle lyrics daaliye.'); return; }
-  const n=vact.length, sm=venv.sm, cands=[];
-  let first=-1, last=0;
-  for(let i=0;i<n;i++){ if(vact[i]){ if(first<0) first=i; last=i; } }
-  if(first<0){ setStatus('Gaane mein vocals detect nahi hue — Tap Sync use karein.'); return; }
-  // phrase starts after a silence = strong candidates
-  for(let i=1;i<n;i++) if(vact[i]&&!vact[i-1]){
-    let g=0; for(let k=i-1;k>=0&&!vact[k];k--) g++;
-    cands.push({f:i,s:100+g});
-  }
-  // dips inside sung parts = weaker candidates
-  for(let i=8;i<n-8;i++){
-    if(!vact[i]) continue;
-    let isMin=true; for(let k=i-8;k<=i+8;k++) if(sm[k]<sm[i]){isMin=false;break;}
-    if(!isMin) continue;
-    let lm=-1e9, rm=-1e9; for(let k=i-10;k<i;k++) lm=Math.max(lm,sm[k]); for(let k=i+1;k<=i+10&&k<n;k++) rm=Math.max(rm,sm[k]);
-    const depth=Math.min(lm,rm)-sm[i];
-    if(depth>3) cands.push({f:i+1,s:depth});
-  }
-  // every 0.25s inside sung parts is also allowed (weak) so DP is never stuck
-  for(let i=first;i<=last;i+=5) if(vact[i]) cands.push({f:i,s:0});
-  cands.push({f:first,s:300});
-  cands.sort((a,b)=>a.f-b.f);
-  const C=[]; for(const c of cands){ const p=C[C.length-1]; if(p&&c.f-p.f<4){ if(c.s>p.s) C[C.length-1]=c; } else C.push(c); }
-  const A=new Float64Array(n+1); for(let i=0;i<n;i++) A[i+1]=A[i]+(vact[i]?HOP:0); // sung seconds
-  const syl=ls.map(x=>Math.max(1,(x.toLowerCase().match(/[aeiouy]+/g)||[]).length));
-  const totS=syl.reduce((a,b)=>a+b,0), totA=A[last+1]-A[first];
-  const exp=syl.map(v=>v/totS*totA);
-  const bonus=c=>c.s>=100?1.6:c.s>0?Math.min(0.9,c.s/8):0;
-  const N=ls.length, M=C.length, INF=1e18;
-  // dp[i][j]: line i starts at candidate j
-  let prev=new Float64Array(M).fill(INF), back=[];
-  let j0=C.findIndex(c=>c.f===first); prev[j0]=0;
-  for(let i=1;i<N;i++){
-    const cur=new Float64Array(M).fill(INF), bk=new Int32Array(M).fill(-1), e=exp[i-1], den=Math.max(e,0.8);
-    for(let j=1;j<M;j++){
-      const fj=C[j].f, bj=bonus(C[j]);
-      for(let k=j-1;k>=0;k--){
-        if(prev[k]>=INF) continue;
-        const d=A[fj]-A[C[k].f];
-        if(d>e*3+4) break;
-        if(fj-C[k].f<12) continue;
-        const r=(d-e)/den, v=prev[k]+r*r-bj;
-        if(v<cur[j]){cur[j]=v;bk[j]=k;}
-      }
-    }
-    back.push(bk); prev=cur;
-  }
-  let best=-1,bv=INF;
-  for(let j=0;j<M;j++){ if(prev[j]>=INF) continue; const d=A[last+1]-A[C[j].f], r=(d-exp[N-1])/Math.max(exp[N-1],0.8), v=prev[j]+r*r; if(v<bv){bv=v;best=j;} }
-  let picks;
-  if(best<0){ picks=ls.map((_,i)=>first+Math.round(i*(last-first)/N)); }
-  else { picks=[C[best].f]; let j=best; for(let i=N-2;i>=0;i--){ j=back[i][j]; picks.unshift(C[j].f); } }
-  lyricsEl.value=ls.map((s,i)=>fmt(picks[i]*HOP)+' '+s).join('\n');
-  parse(); redraw();
-  setStatus(`Auto Sync done: ${ls.length} lines. Preview dekhiye; jo line galat ho uska time lyrics box mein theek kar dijiye.`);
-}
-document.getElementById('autoBtn').onclick=autoSync;
-
-document.getElementById('evenBtn').onclick=()=>{
-  const ls=cleanLines().map(stripTime), d=player.duration;
-  if(!d||!ls.length){setStatus('Pehle song aur lyrics daaliye.');return;}
-  const start=Math.min(5,d*0.03), end=d-4, step=(end-start)/ls.length;
-  lyricsEl.value=ls.map((s,i)=>fmt(start+i*step)+' '+s).join('\n');
-  parse(); redraw(); setStatus('Lines barabar spread ho gayi.');
-};
-
-/* ================= TAP SYNC ================= */
-const tapBtn=document.getElementById('tapBtn');
-let syncOld=[];
-document.getElementById('syncBtn').onclick=()=>{
-  rawLines=cleanLines().map(stripTime);
-  if(!player.src||!rawLines.length){setStatus('Pehle song aur lyrics daaliye.');return;}
-  parse(); syncOld=lines.slice();
-  let from=Math.max(1,Math.min(rawLines.length,parseInt(document.getElementById('fromLine').value)||1));
-  if(syncOld.length!==rawLines.length) from=1; // no usable old timing
-  syncIdx=from-1; lines=syncOld.slice(0,syncIdx).map(l=>({...l}));
-  syncing=true; tapBtn.hidden=false; ensureAudio(); audioCtx.resume();
-  player.currentTime=syncIdx>0?Math.max(0,syncOld[syncIdx-1].t):0; player.play();
-  setStatus(`Sync chalu: line ${syncIdx+1} → "${rawLines[syncIdx]}" shuru ho tab TAP karein.`);
-};
-function tap(){
-  if(!syncing) return;
-  lines.push({t:player.currentTime,text:rawLines[syncIdx],end:player.currentTime+6});
-  if(lines.length>1) lines[lines.length-2].end=player.currentTime;
-  syncIdx++;
-  if(syncIdx>=rawLines.length){ finishSync(); return; }
-  setStatus(`Line ${syncIdx+1}/${rawLines.length} → "${rawLines[syncIdx]}"`);
-}
-function finishSync(){
-  syncing=false; tapBtn.hidden=true; player.pause();
-  // lines not tapped yet keep their old timing (if it comes after the last tap)
-  const lastT=lines.length?lines[lines.length-1].t:0;
-  for(let i=lines.length;i<rawLines.length;i++) if(syncOld[i]&&syncOld[i].t>lastT) lines.push({...syncOld[i]});
-  lyricsEl.value=lines.map(l=>fmt(l.t)+' '+l.text).join('\n'); parse();
-  setStatus('Sync complete! Ab Preview ya Create Video dabaiye.');
-}
-tapBtn.onclick=tap;
-const tapDone=document.getElementById('tapDone'); tapDone.onclick=finishSync;
-new MutationObserver(()=>tapDone.hidden=tapBtn.hidden).observe(tapBtn,{attributes:true});
-document.addEventListener('keydown',e=>{ if(syncing&&e.code==='Space'){e.preventDefault();tap();} });
-player.addEventListener('ended',()=>{ if(syncing) finishSync(); if(recorder&&recorder.state==='recording') recorder.stop(); });
-
-function ensureAudio(){
-  if(audioCtx) return;
-  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  const srcNode=audioCtx.createMediaElementSource(player);
-  analyser=audioCtx.createAnalyser(); analyser.fftSize=1024; analyser.smoothingTimeConstant=.75;
-  dest=audioCtx.createMediaStreamDestination();
-  srcNode.connect(analyser); analyser.connect(audioCtx.destination); srcNode.connect(dest);
-  freq=new Uint8Array(analyser.frequencyBinCount);
-}
-
-/* ================= DRAW HELPERS ================= */
-const DEMO=[{t:0,end:4,text:'Apne bande, apni toli'},{t:4,end:8,text:'Apni duniya, apni boli'},{t:8,end:12,text:'Jeb mein chahe note hon thode'},{t:12,end:16,text:'Yaar khade toh sapne bade'}];
-const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
-const ease=x=>1-Math.pow(1-clamp(x),3);
-function hexA(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
-function setFont(w,size,fam){ ctx.font=`${w} ${size}px ${fam}`; }
-const F_SANS='Poppins, "Segoe UI", Arial, sans-serif', F_BEBAS='"Bebas Neue", Impact, "Arial Narrow", sans-serif', F_SERIF='"Playfair Display", Georgia, serif';
-function fitSize(text,max,w,fam,maxW){ let s=max; do{ setFont(w,s,fam); if(ctx.measureText(text).width<=maxW) return s; s-=2; }while(s>24); return s; }
-function progress(L,t){
-  if(vcum){
-    const fa=Math.floor(L.t/HOP), fb=Math.max(fa+1,Math.floor((L.end-0.15)/HOP)), f=Math.floor(t/HOP);
-    const tot=vcum[Math.min(fb,vcum.length-1)]-vcum[Math.min(fa,vcum.length-1)];
-    if(tot>1e-6) return clamp((vcum[clamp(f,fa,vcum.length-1)]-vcum[fa])/tot);
-  }
-  return clamp((t-L.t)/Math.max(0.5,(L.end-L.t)*0.9));
-}
-function drawCover(img,z,dark){
-  ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
-  if(!img) return;
-  const s=Math.max(W/img.width,H/img.height)*z, w=img.width*s, h=img.height*s;
-  ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
-  if(dark){ctx.fillStyle=`rgba(0,0,0,${dark})`; ctx.fillRect(0,0,W,H);}
-}
-function bottomShade(from,alpha){
-  const g=ctx.createLinearGradient(0,from,0,H); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,`rgba(0,0,0,${alpha})`);
-  ctx.fillStyle=g; ctx.fillRect(0,from,W,H-from);
-}
-function bars(y,maxH,color,mirrorTop){
-  const N=56,bw=10,gap=6,total=N*2*(bw+gap)-gap,sx=(W-total)/2;
-  for(let j=0;j<N*2;j++){
-    const b=j<N?N-1-j:j-N, v=freq[Math.floor(Math.pow(b/N,1.7)*200)+2]/255, h=3+Math.pow(v,1.5)*maxH, edge=Math.abs(j-N)/N;
-    ctx.fillStyle=hexA(color,.9*(1-edge*edge));
-    ctx.fillRect(sx+j*(bw+gap),y-h,bw,h);
-    if(mirrorTop) ctx.fillRect(sx+j*(bw+gap),H-y,bw,h);
-  }
-}
-function karaokeLine(text,x,y,size,fam,w,p,accent,glow,base='#fff'){
-  setFont(w,size,fam); ctx.textAlign='center'; ctx.textBaseline='middle';
-  const tw=ctx.measureText(text).width, x0=x-tw/2;
-  ctx.save(); ctx.shadowColor='rgba(0,0,0,.85)'; ctx.shadowBlur=18; ctx.shadowOffsetY=4;
-  ctx.fillStyle=base; ctx.fillText(text,x,y); ctx.restore();
-  if(p<=0) return;
-  ctx.save(); ctx.beginPath(); ctx.rect(x0-20,y-size,tw*p+20,size*2); ctx.clip();
-  ctx.shadowColor=hexA(accent,glow); ctx.shadowBlur=26; ctx.fillStyle=accent; ctx.fillText(text,x,y);
-  ctx.restore();
-}
-function wrapWords(words,maxW){
-  const rows=[[]]; let w=0; const sp=ctx.measureText(' ').width;
-  for(const wd of words){ const ww=ctx.measureText(wd).width;
-    if(rows[rows.length-1].length && w+sp+ww>maxW){ rows.push([]); w=0; }
-    rows[rows.length-1].push(wd); w+= (w?sp:0)+ww; }
-  return rows;
-}
-
-/* ================= TEXT STYLE ENGINE ================= */
-const FONTS=[
-  {id:'poppins', name:'Poppins',         fam:'Poppins',          w:900},
-  {id:'montserrat',name:'Montserrat',    fam:'Montserrat',       w:900},
-  {id:'bebas',   name:'Bebas Neue',      fam:'Bebas Neue',       w:400},
-  {id:'anton',   name:'Anton',           fam:'Anton',            w:400},
-  {id:'bungee',  name:'Bungee',          fam:'Bungee',           w:400},
-  {id:'righteous',name:'Righteous',      fam:'Righteous',        w:400},
-  {id:'russo',   name:'Russo One',       fam:'Russo One',        w:400},
-  {id:'orbitron',name:'Orbitron',        fam:'Orbitron',         w:900},
-  {id:'teko',    name:'Teko',            fam:'Teko',             w:600},
-  {id:'blackops',name:'Black Ops',       fam:'Black Ops One',    w:400},
-  {id:'bangers', name:'Bangers',         fam:'Bangers',          w:400},
-  {id:'marker',  name:'Marker',          fam:'Permanent Marker', w:400},
-  {id:'kalam',   name:'Kalam',           fam:'Kalam',            w:700},
-  {id:'pacifico',name:'Pacifico',        fam:'Pacifico',         w:400},
-  {id:'lobster', name:'Lobster',         fam:'Lobster',          w:400},
-  {id:'dancing', name:'Dancing Script',  fam:'Dancing Script',   w:700},
-  {id:'playfair',name:'Playfair Italic', fam:'Playfair Display', w:700, st:'italic'},
-  {id:'monoton', name:'Monoton',         fam:'Monoton',          w:400},
-];
-const FONT_MAP=Object.fromEntries(FONTS.map(f=>[f.id,f]));
-const fontCSS=(f,size)=>`${f.st||'normal'} ${f.w} ${Math.round(size)}px "${f.fam}", Poppins, Arial, sans-serif`;
-
-const ANIMS={fade:'Fade',zoomIn:'Zoom In',zoomOut:'Zoom Out',slideUp:'Slide Up',slideLeft:'Slide Left',blurIn:'Blur In',
-  bounce:'Bounce',beat:'Beat Pulse',typewriter:'Typewriter',wordFade:'Word by word fade',wordPop:'Word Pop',wave:'Wave'};
-const EFFECTS={karaoke:'Karaoke Glow',plain:'Plain',outline:'Outline',neon:'Neon',shadow3d:'3D Shadow',fire:'Fire Gradient',
-  gold:'Gold Metal',stroke:'Thick Stroke',box:'Caption Box'};
-const POS={top:210,center:540,bottom:870};
-
-// each design's own text defaults
-const THEME_TEXT={
-  gold:  {font:'poppins', size:76, pos:'bottom',effect:'karaoke',anim:'slideUp', next:true, upper:false},
-  neon:  {font:'poppins', size:92, pos:'center',effect:'neon',   anim:'fade',    next:true, upper:true},
-  cinema:{font:'playfair',size:68, pos:'bottom',effect:'plain',  anim:'wordFade',next:false,upper:false},
-  pop:   {font:'bebas',   size:118,pos:'center',effect:'stroke', anim:'wordPop', next:false,upper:true},
-  scroll:{font:'poppins', size:52, pos:'center',effect:'plain',  anim:'fade',    next:true, upper:false},
-  circle:{font:'poppins', size:66, pos:'bottom',effect:'karaoke',anim:'slideUp', next:true, upper:false},
-};
-const ui={font:'default',anim:'default',effect:'default',pos:'default',upper:'default',next:'default',size:100,color:'#ffffff'};
-function textOpts(){
-  const d=THEME_TEXT[theme], o={...d};
-  for(const k of ['font','anim','effect','pos']) if(ui[k]!=='default') o[k]=ui[k];
-  if(ui.upper!=='default') o.upper=ui.upper==='on';
-  if(ui.next!=='default') o.next=ui.next==='on';
-  o.size=d.size*ui.size/100; o.color=ui.color;
-  o.f=FONT_MAP[o.font];
-  o.y=theme==='cinema'&&o.pos==='bottom'?H-240:POS[o.pos];
-  return o;
-}
-
-const easeBack=x=>{x=clamp(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
-
-// word fx: draws one word at (x,y) [left, middle]; f = sung fraction 0..1
-function wordFx(w,x,y,ww,size,f,o,acc,bass){
-  const base=o.color;
-  const dark=(c)=>{ const n=parseInt(c.slice(1),16); return `rgb(${(n>>16&255)*.35|0},${(n>>8&255)*.35|0},${(n&255)*.35|0})`; };
-  const grad=(stops)=>{ const g=ctx.createLinearGradient(0,y-size*.45,0,y+size*.45); stops.forEach((c,i)=>g.addColorStop(i/(stops.length-1),c)); return g; };
-  const layer=(sung)=>{
-    ctx.save();
-    switch(o.effect){
-      case 'karaoke':
-        ctx.shadowColor=sung?hexA(acc,.5+.4*bass):'rgba(0,0,0,.85)'; ctx.shadowBlur=sung?26:16; ctx.shadowOffsetY=sung?0:4;
-        ctx.fillStyle=sung?acc:base; ctx.fillText(w,x,y); break;
-      case 'plain':
-        ctx.shadowColor='rgba(0,0,0,.85)'; ctx.shadowBlur=14; ctx.shadowOffsetY=3;
-        ctx.fillStyle=sung?acc:base; ctx.fillText(w,x,y); break;
-      case 'outline':
-        ctx.lineJoin='round'; ctx.lineWidth=Math.max(2,size*.045);
-        if(sung){ ctx.shadowColor=hexA(acc,.6); ctx.shadowBlur=18; ctx.fillStyle=acc; ctx.fillText(w,x,y); ctx.shadowBlur=0; ctx.strokeStyle=acc; ctx.strokeText(w,x,y); }
-        else { ctx.shadowColor='rgba(0,0,0,.8)'; ctx.shadowBlur=10; ctx.strokeStyle=base; ctx.strokeText(w,x,y); }
-        break;
-      case 'neon':
-        ctx.lineJoin='round'; ctx.lineWidth=Math.max(2,size*.035);
-        if(sung){ ctx.shadowColor=acc; ctx.shadowBlur=30+30*bass; ctx.fillStyle='#fff'; ctx.fillText(w,x,y);
-          ctx.shadowBlur=60; ctx.fillStyle=hexA(acc,.4); ctx.fillText(w,x,y); }
-        else { ctx.strokeStyle=hexA(acc,.55); ctx.strokeText(w,x,y); }
-        break;
-      case 'shadow3d': {
-        const c=sung?acc:base, d=Math.max(3,size*.07);
-        ctx.fillStyle=dark(c); for(let k=d;k>0;k-=1.5) ctx.fillText(w,x+k*.7,y+k);
-        ctx.fillStyle=c; ctx.fillText(w,x,y); break; }
-      case 'fire':
-        if(sung){ ctx.shadowColor='rgba(255,90,0,.8)'; ctx.shadowBlur=24; ctx.fillStyle=grad(['#fff7a1','#ffb000','#ff3d00']); }
-        else { ctx.shadowColor='rgba(0,0,0,.85)'; ctx.shadowBlur=14; ctx.fillStyle=base; }
-        ctx.fillText(w,x,y); break;
-      case 'gold':
-        ctx.lineJoin='round'; ctx.lineWidth=Math.max(2,size*.05); ctx.strokeStyle='rgba(40,20,0,.9)';
-        ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4; ctx.strokeText(w,x,y); ctx.shadowBlur=0; ctx.shadowOffsetY=0;
-        ctx.fillStyle=sung?grad(['#fff6c2','#f7c64b','#b06a08','#ffd76a']):grad(['#ffffff','#d8dde3','#8e98a3','#e6eaee']);
-        ctx.fillText(w,x,y); break;
-      case 'stroke':
-        ctx.lineJoin='round'; ctx.lineWidth=Math.max(4,size*.13); ctx.strokeStyle='#000'; ctx.strokeText(w,x,y);
-        ctx.fillStyle=sung?acc:base; ctx.fillText(w,x,y); break;
-      case 'box':
-        if(sung){ const pd=size*.14; ctx.fillStyle=acc; roundRect(x-pd,y-size*.58,ww+pd*2,size*1.16,size*.18); ctx.fill();
-          ctx.fillStyle='#111'; ctx.fillText(w,x,y); }
-        else { ctx.shadowColor='rgba(0,0,0,.9)'; ctx.shadowBlur=14; ctx.fillStyle=base; ctx.fillText(w,x,y); }
-        break;
-    }
-    ctx.restore();
-  };
-  if(f<1) layer(false);
-  if(f>=1) layer(true);
-  else if(f>0){ ctx.save(); ctx.beginPath(); ctx.rect(x-size*.4,y-size*1.2,ww*f+size*.4,size*2.4); ctx.clip(); layer(true); ctx.restore(); }
-}
-
-function layoutLine(text,o){
-  let size=o.size, rows, lh;
-  const maxW=W-220;
-  for(;;){
-    ctx.font=fontCSS(o.f,size);
-    rows=wrapWords(text.split(' ').filter(Boolean),maxW);
-    if(rows.length<=2||size<32) break;
-    size-=3;
-  }
-  lh=size*1.2; ctx.font=fontCSS(o.f,size);
-  const sp=ctx.measureText(' ').width, words=[];
-  let y=o.y-(rows.length-1)*lh/2;
-  const blockBottom=y+(rows.length-1)*lh+size/2+(o.next?size*.55+30:0);
-  if(blockBottom>1000) y-=blockBottom-1000;
-  if(y-size/2<70) y=70+size/2;
-  rows.forEach((row,ri)=>{
-    const ws=row.map(w=>ctx.measureText(w).width), rw=ws.reduce((a,b)=>a+b,0)+sp*(row.length-1);
-    let x=W/2-rw/2;
-    row.forEach((w,i)=>{ words.push({w,x,y:y+ri*lh,ww:ws[i]}); x+=ws[i]+sp; });
+  selCo = CFG.companies[0] || '';
+  selDate = CFG.today;
+  const d = new Date(CFG.today + 'T12:00:00');
+  const dTxt = d.toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
+  $('#todayPill').textContent = dTxt;
+  $('#topDatePill').textContent = dTxt;
+  $('#coNav').innerHTML = CFG.companies.map(c => `<button class="nav" data-page="co" data-co="${esc(c)}">${esc(c)}</button>`).join('');
+  document.querySelectorAll('.nav').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.nav').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    closeSide();
+    page = b.dataset.page; curCo = b.dataset.co || null;
+    render();
   });
-  return {size,words,bottom:y+(rows.length-1)*lh+size/2};
+  render();
 }
 
-function drawLyric(t,s,o){
-  if(!s.L) return;
-  const {L,N}=s, acc=s.accent;
-  const text=o.upper?L.text.toUpperCase():L.text;
-  const lay=layoutLine(text,o), size=lay.size, n=lay.words.length, dur=Math.max(.5,L.end-L.t);
-  const tin=(t-L.t+0.25)/0.4, ein=ease(tin), eo=t>L.end?ease((t-L.end)/0.3):0, vis=1-eo;
-  let alpha=ein*vis, sc=1, dx=0, dy=0, blur=0;
-  switch(o.anim){
-    case 'zoomIn':  sc=0.55+0.45*ein+0.35*eo; break;
-    case 'zoomOut': sc=1.6-0.6*ein-0.35*eo; break;
-    case 'slideUp': dy=(1-ein)*45-eo*35; break;
-    case 'slideLeft': dx=(1-ein)*160-eo*160; break;
-    case 'blurIn':  blur=(1-ein)*22+eo*22; break;
-    case 'bounce':  sc=tin<1?0.3+0.7*easeBack(tin):1; sc*=1+0.25*eo; alpha=clamp(tin*3)*vis; break;
-    case 'beat':    sc=1+0.09*s.bass; break;
-    case 'typewriter': case 'wordFade': case 'wordPop': alpha=vis; break;
+function render(){
+  if (page === 'mark') return renderMark();
+  if (page === 'co') return renderReport();
+  if (page === 'pt') return renderPT();
+  renderSummary();
+}
+
+/* ---------- Mark Attendance ---------- */
+function renderMark(){
+  $('#main').innerHTML = `
+  <div class="bar"><h2>Mark Attendance</h2></div>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <label>Company</label>
+        <select id="attCo">${CFG.companies.map(c => `<option value="${esc(c)}"${c === selCo ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      </div>
+      <div>
+        <label>Date</label>
+        <input type="date" id="attDate" value="${selDate || CFG.today}">
+      </div>
+    </div>
+    <div id="attForm"></div>
+  </div>
+  <div id="attExtra"></div>`;
+  $('#attCo').onchange = () => { selCo = $('#attCo').value; renderAttForm(); renderAttExtra(); };
+  $('#attDate').onchange = () => { selDate = $('#attDate').value; renderAttForm(); renderAttExtra(); };
+  renderAttForm();
+  renderAttExtra();
+}
+
+function renderAttForm(){
+  const co = $('#attCo').value;
+  const ds = $('#attDate').value;
+  const r = CFG.rules[co] || {};
+  const ex = (CFG.att[co] || {})[ds];
+  if (ex) {
+    $('#attForm').innerHTML = `
+      <div class="locked ${cls(ex.status)}">
+        <b>${esc(ex.status)}</b>${ex.late ? ' (Late)' : ''}${ex.checkIn ? ' · In ' + esc(ex.checkIn) : ''}${ex.checkOut ? ' · Out ' + esc(ex.checkOut) : ''}${ex.remark ? '<br>' + esc(ex.remark) : ''}
+      </div>`;
+    return;
   }
-  const cy=(lay.words[0].y+lay.words[n-1].y)/2;
-  ctx.save();
-  ctx.globalAlpha=clamp(alpha);
-  ctx.translate(W/2+dx,cy+dy); ctx.scale(sc,sc); ctx.translate(-W/2,-cy);
-  if(blur>0.3) ctx.filter=`blur(${blur.toFixed(1)}px)`;
-  ctx.font=fontCSS(o.f,size); ctx.textAlign='left'; ctx.textBaseline='middle';
-  const pn=s.p*n, cur=Math.min(n-1,Math.floor(pn));
-  lay.words.forEach((wd,i)=>{
-    const reached=pn>=i||(i===0&&t>=L.t-0.05), age=(pn-i)/n*dur;
-    let wa=1, wsc=1, wdy=0, f=clamp(pn-i);
-    if(o.anim==='typewriter'){ wa=reached?1:0; }
-    else if(o.anim==='wordFade'){ wa=reached?ease(age/0.35):0; wdy=(1-wa)*size*.25; }
-    else if(o.anim==='wordPop'){ wa=reached?1:0; wsc=reached?1+0.4*(1-ease(age/0.2)):1; f=i===cur?1:0; }
-    else if(o.anim==='wave'){ wdy=Math.sin(t*5+i*0.75)*size*.08; }
-    if(wa<=0.01) return;
-    ctx.save(); ctx.globalAlpha*=wa;
-    const cx=wd.x+wd.ww/2;
-    ctx.translate(cx,wd.y+wdy); ctx.scale(wsc,wsc);
-    wordFx(wd.w,-wd.ww/2,0,wd.ww,size,f,o,acc,s.bass);
-    ctx.restore();
+  const beforeJoin = r.joiningDate && ds && ds < r.joiningDate;
+  $('#attForm').innerHTML = `
+    ${beforeJoin ? `<div class="warn" style="margin-top:10px;margin-bottom:0">Selected date is before Joining Date (${dmy(r.joiningDate)}).</div>` : ''}
+    <div class="grid2" style="margin-top:10px">
+      <div>
+        <label>Status</label>
+        <select id="attSt">${CFG.statuses.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select>
+      </div>
+      <div>
+        <label>Check-In</label>
+        <input type="time" id="attCi" value="${minVal(r.start)}">
+      </div>
+      <div>
+        <label>Check-Out</label>
+        <input type="time" id="attCoTime" value="${minVal(r.end)}">
+      </div>
+      <div>
+        <label>Remark</label>
+        <input type="text" id="attRm" placeholder="Optional">
+      </div>
+    </div>
+    <div class="pv" id="attPv"></div>
+    <div style="margin-top:14px"><button class="primary" id="saveBtn">Save Attendance</button></div>`;
+  $('#attSt').onchange = () => {
+    if ($('#attSt').value === 'Present') {
+      const rule = CFG.rules[$('#attCo').value] || {};
+      if (!$('#attCi').value) $('#attCi').value = minVal(rule.start);
+      if (!$('#attCoTime').value) $('#attCoTime').value = minVal(rule.end);
+    }
+    updatePreview();
+  };
+  $('#attCi').oninput = updatePreview;
+  $('#attCoTime').oninput = updatePreview;
+  $('#saveBtn').onclick = save;
+  updatePreview();
+}
+
+function holNameClient(co, ds){
+  for (const h of (CFG.holidays || [])) {
+    const a = String(h.applies || 'All').toLowerCase();
+    if (a !== 'all' && a !== co.toLowerCase()) continue;
+    if (h.repeat ? h.date.slice(5) === ds.slice(5) : h.date === ds) return h.name;
+  }
+  return '';
+}
+
+function renderAttExtra(){
+  const co = $('#attCo').value;
+  const ds = $('#attDate').value || CFG.today;
+  const ym = ds.slice(0, 7);
+  const r = CFG.rules[co] || {};
+  const coAtt = CFG.att[co] || {};
+  const [y, m] = ym.split('-').map(Number);
+  const dim = new Date(y, m, 0).getDate();
+  const divisor = r.basis === '30 Days' ? 30 : dim;
+  const rate = (r.salary || 0) / divisor;
+  const frac = r.halfFrac == null ? 0.5 : r.halfFrac;
+  const working = r.working || [true,true,true,true,true,true,true];
+  const joinDs = r.joiningDate || '';
+
+  let p = 0, hd = 0, lv = 0, ab = 0, ot = 0;
+  for (let d = 1; d <= dim; d++) {
+    const cur = ym + '-' + String(d).padStart(2, '0');
+    if (joinDs && cur < joinDs) continue;
+    const dow = new Date(y, m - 1, d, 12).getDay();
+    const hname = holNameClient(co, cur);
+    const offDay = !working[dow] || !!hname;
+    const e = coAtt[cur];
+    if (e) {
+      if (offDay && (e.status === 'Present' || e.status === 'Half Day')) {
+        lv++;
+        if (!hname || r.holidayOT !== false) ot += (e.status === 'Present' ? 1 : frac);
+      } else if (e.status === 'Present') p++;
+      else if (e.status === 'Half Day') hd++;
+      else if (e.status === 'Absent') ab++;
+      else lv++;
+    } else if (offDay && cur <= CFG.today) {
+      lv++;
+    }
+  }
+
+  const earned = Math.min((p + lv + hd * frac) * rate, r.salary || 0) + ot * rate * (r.otMult == null ? 1 : r.otMult);
+  const pct = n => ((n / dim) * 100).toFixed(1) + '%';
+  const monthLabel = new Date(y, m - 1, 1).toLocaleDateString('en-IN', {month: 'long', year: 'numeric'});
+
+  const recent = Object.keys(coAtt).sort().reverse().slice(0, 5);
+  const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  $('#attExtra').innerHTML = `
+  <div class="card">
+    <div class="ovhead">
+      <h3>${esc(monthLabel)} · ${esc(co)}</h3>
+      ${joinDs ? `<span class="jpill">Joined: ${dmy(joinDs)}</span>` : ''}
+    </div>
+    <div class="pbar">
+      <div style="width:${pct(p)};background:#22c55e" title="Present"></div>
+      <div style="width:${pct(hd)};background:#f59e0b" title="Half Day"></div>
+      <div style="width:${pct(lv)};background:#6366f1" title="Off / Leave"></div>
+      <div style="width:${pct(ab)};background:#ef4444" title="Absent"></div>
+    </div>
+    <div class="minigrid">
+      <div class="mini"><span>Present</span><b>${p}</b></div>
+      <div class="mini"><span>Half Day</span><b>${hd}</b></div>
+      <div class="mini"><span>Off / Leave</span><b>${lv}</b></div>
+      <div class="mini"><span>Absent</span><b>${ab}</b></div>
+      <div class="mini"><span>Est. Earned</span><b>${money(earned)}</b></div>
+    </div>
+  </div>
+  ${recent.length ? `
+  <div class="card">
+    <h3>Recent Entries · ${esc(co)}</h3>
+    <div class="rlist">
+      ${recent.map(dtStr => {
+        const e = coAtt[dtStr];
+        const dw = dayNames[new Date(dtStr + 'T12:00:00').getDay()];
+        return `<div class="ritem" data-dt="${dtStr}">
+          <div class="rleft">
+            <b>${dmy(dtStr)}</b>
+            <span class="rtime">${dw}</span>
+            <span class="badge ${cls(e.status)}">${esc(e.status)}</span>
+            ${e.late ? '<span class="badge s-HalfDay">Late</span>' : ''}
+          </div>
+          <div class="rtime">${e.checkIn ? esc(e.checkIn) : ''}${e.checkOut ? ' – ' + esc(e.checkOut) : ''}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>` : ''}`;
+
+  document.querySelectorAll('#attExtra .ritem').forEach(el => {
+    el.onclick = () => {
+      selDate = el.dataset.dt;
+      $('#attDate').value = selDate;
+      renderAttForm();
+      renderAttExtra();
+    };
   });
-  ctx.restore();
-  if(o.next&&N&&N.t-L.end<2){
-    const nt=o.upper?N.text.toUpperCase():N.text;
-    let ns=size*.5; ctx.font=fontCSS(o.f,ns);
-    while(ctx.measureText(nt).width>W-220&&ns>20){ ns-=2; ctx.font=fontCSS(o.f,ns); }
-    ctx.save(); ctx.globalAlpha=.6*ein*vis; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.shadowColor='rgba(0,0,0,.85)'; ctx.shadowBlur=10; ctx.fillStyle=o.color;
-    ctx.fillText(nt,W/2,lay.bottom+ns*.7+22); ctx.restore();
+}
+
+function updatePreview(){
+  const st = $('#attSt').value;
+  const isPresent = st === 'Present';
+  const ci = $('#attCi'), coT = $('#attCoTime');
+  ci.disabled = !isPresent; coT.disabled = !isPresent;
+  if (!isPresent) { ci.value = ''; coT.value = ''; }
+  const r = CFG.rules[$('#attCo').value] || {};
+  const im = toMin(ci.value), om = toMin(coT.value);
+  let msg = '', kind = '';
+  if (isPresent) {
+    if (r.halfIn != null && im != null && im > r.halfIn) { msg = 'Auto Half Day (after ' + minStr(r.halfIn) + ')'; kind = 'bad'; }
+    else if (r.halfOut != null && om != null && om < r.halfOut) { msg = 'Auto Half Day (before ' + minStr(r.halfOut) + ')'; kind = 'bad'; }
+    else if (r.start != null && im != null && im > r.start) { msg = 'Late'; kind = 'warn'; }
+    else if (im != null) { msg = 'On time'; kind = 'ok'; }
+  }
+  const p = $('#attPv');
+  p.textContent = msg;
+  p.className = 'pv ' + kind;
+}
+
+async function save(){
+  const company = $('#attCo').value;
+  const date = $('#attDate').value;
+  const status = $('#attSt').value;
+  const checkIn = $('#attCi').value;
+  const checkOut = $('#attCoTime').value;
+  const remark = $('#attRm').value;
+  if (!company || !date || !status) return toast('Please fill all required fields.');
+  const btn = $('#saveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
+  try {
+    const r = await apiPost({ action: 'saveAttendance', company, date, status, checkIn, checkOut, remark });
+    CFG.att[company] = CFG.att[company] || {};
+    CFG.att[company][date] = r.entry;
+    const ym = date.slice(0, 7);
+    delete CACHE.rep[company + '|' + ym];
+    delete CACHE.sum[ym];
+    toast(r.message || 'Saved');
+    renderAttForm();
+    renderAttExtra();
+  } catch(e){
+    toast('Error: ' + (e.message || e), 5000);
+    btn.disabled = false; btn.textContent = 'Save Attendance';
   }
 }
 
-/* ================= THEME RENDERERS (backgrounds) ================= */
-const R={};
-R.gold=(t,s,o)=>{ drawCover(bgImg,1+0.07*s.tp+0.015*s.bass,0); bottomShade(520,.92); drawLyric(t,s,o); bars(1050,56,s.accent); };
-R.neon=(t,s,o)=>{
-  drawCover(bgImg,1.05+0.03*s.bass,.62);
-  const v=ctx.createRadialGradient(W/2,H/2,200,W/2,H/2,1100); v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,.7)');
-  ctx.fillStyle=v; ctx.fillRect(0,0,W,H);
-  drawLyric(t,s,o); bars(1040,70,s.accent);
-};
-R.cinema=(t,s,o)=>{
-  drawCover(bgImg,1.02+0.08*s.tp,.35);
-  const v=ctx.createRadialGradient(W/2,H/2,300,W/2,H/2,1150); v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,.75)');
-  ctx.fillStyle=v; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='#000'; ctx.fillRect(0,0,W,120); ctx.fillRect(0,H-120,W,120);
-  drawLyric(t,s,o);
-};
-R.pop=(t,s,o)=>{ drawCover(bgImg,1.04+0.035*s.bass,.38); drawLyric(t,s,o); };
-R.circle=(t,s,o)=>{
-  if(bgBlur){ ctx.drawImage(bgBlur,0,0,W,H); } else { ctx.fillStyle='#111'; ctx.fillRect(0,0,W,H); }
-  const cx=W/2, cy=400, r=220+14*s.bass, N=96;
-  ctx.save(); ctx.translate(cx,cy); ctx.rotate(t*0.15);
-  for(let i=0;i<N;i++){ const b=i<N/2?i:N-1-i, v=freq[Math.floor(Math.pow(b/(N/2),1.6)*180)+2]/255, len=6+Math.pow(v,1.4)*100;
-    ctx.rotate(Math.PI*2/N); ctx.fillStyle=hexA(s.accent,.85); ctx.fillRect(-3,-(r+14)-len,6,len); }
-  ctx.restore();
-  ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.shadowColor=hexA(s.accent,.7); ctx.shadowBlur=40; ctx.fillStyle='#000'; ctx.fill(); ctx.clip();
-  if(bgImg){ const sc=Math.max(2*r/bgImg.width,2*r/bgImg.height)*1.05; ctx.drawImage(bgImg,cx-bgImg.width*sc/2,cy-bgImg.height*sc/2,bgImg.width*sc,bgImg.height*sc); }
-  ctx.restore();
-  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.lineWidth=6; ctx.strokeStyle=s.accent; ctx.stroke();
-  drawLyric(t,s,{...o, y:o.pos==='bottom'?860:o.y});
-};
-R.scroll=(t,s,o)=>{
-  if(bgBlur){ ctx.drawImage(bgBlur,0,0,W,H); } else { ctx.fillStyle='#111'; ctx.fillRect(0,0,W,H); }
-  ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fillRect(0,0,W,H);
-  const cs=520+12*s.bass, cx=170-6*s.bass, cy=H/2-cs/2;
-  if(bgImg){ ctx.save(); ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=50; ctx.shadowOffsetY=20;
-    roundRect(cx,cy,cs,cs,28); ctx.fillStyle='#000'; ctx.fill(); ctx.restore();
-    ctx.save(); roundRect(cx,cy,cs,cs,28); ctx.clip();
-    const sc=Math.max(cs/bgImg.width,cs/bgImg.height); ctx.drawImage(bgImg,cx+(cs-bgImg.width*sc)/2,cy+(cs-bgImg.height*sc)/2,bgImg.width*sc,bgImg.height*sc); ctx.restore(); }
-  const L=s.list, ci=s.ci; if(ci<0) return;
-  const x0=820, maxW=W-x0-110, size=o.size, rowH=size*1.23, gap=size*.65;
-  ctx.font=fontCSS(o.f,size); ctx.textAlign='left'; ctx.textBaseline='middle';
-  const txt=i=>o.upper?L[i].text.toUpperCase():L[i].text;
-  const lo=Math.max(0,ci-4), hi=Math.min(L.length,ci+5), rows={}, hts={};
-  for(let i=lo;i<hi;i++){ rows[i]=wrapWords(txt(i).split(' '),maxW).map(r=>r.join(' ')); hts[i]=rows[i].length*rowH; }
-  const mv=ease((t-L[ci].t+0.25)/0.45), prevH=ci>lo?hts[ci-1]+gap:0;
-  const ys={}; ys[ci]=H/2-hts[ci]/2+(1-mv)*prevH;
-  for(let i=ci+1;i<hi;i++) ys[i]=ys[i-1]+hts[i-1]+gap;
-  for(let i=ci-1;i>=lo;i--) ys[i]=ys[i+1]-gap-hts[i];
-  for(let i=lo;i<hi;i++){
-    const dist=Math.abs(i-ci), tot=rows[i].reduce((a,r)=>a+ctx.measureText(r).width,0);
-    let done=0;
-    ctx.save(); ctx.globalAlpha=i===ci?1:clamp(.4-dist*.08,.06);
-    rows[i].forEach((r,ri)=>{ const yy=ys[i]+ri*rowH+rowH/2, rw=ctx.measureText(r).width;
-      if(i===ci){ // unsung part dimmed
-        wordFx(r,x0,yy,rw,size,clamp((s.p*tot-done)/rw),{...o,color:o.color==='#ffffff'?'#8a8a8a':o.color},s.accent,s.bass);
-      } else { ctx.fillStyle=o.color; ctx.fillText(r,x0,yy); }
-      done+=rw; });
-    ctx.restore();
-  }
-  const gt=ctx.createLinearGradient(0,0,0,200); gt.addColorStop(0,'rgba(10,8,6,.95)'); gt.addColorStop(1,'rgba(10,8,6,0)');
-  ctx.fillStyle=gt; ctx.fillRect(x0-10,0,W-x0+10,200);
-  const gb=ctx.createLinearGradient(0,H-200,0,H); gb.addColorStop(0,'rgba(10,8,6,0)'); gb.addColorStop(1,'rgba(10,8,6,.95)');
-  ctx.fillStyle=gb; ctx.fillRect(x0-10,H-200,W-x0+10,200);
-};
-function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+/* ---------- Company Report ---------- */
+function renderReport(){
+  const ym = window._ym || ymNow();
+  $('#main').innerHTML = `
+  <div class="bar"><h2>${esc(curCo)}</h2><button class="ghost" id="refBtn">Refresh</button></div>
+  <div class="card"><div class="row"><div style="width:180px"><label>Month</label><input type="month" id="ym" value="${ym}"></div></div></div>
+  <div id="rep"><div class="loading">Loading...</div></div>`;
+  $('#ym').onchange = () => { window._ym = $('#ym').value; loadReport(false); };
+  $('#refBtn').onclick = () => loadReport(true);
+  loadReport(false);
+}
 
-/* ================= FRAME ================= */
-function draw(t,demo){
-  const list=demo?DEMO:lines, dur=demo?16:(player.duration||1);
-  if(analyser&&!demo&&!exporting) analyser.getByteFrequencyData(freq);
-  else if(demo) for(let i=0;i<freq.length;i++) freq[i]=clamp(200-i*0.7+60*Math.sin(i*0.9+t*6)*(0.6+0.4*Math.sin(t*9)),0,255);
-  let bass=0; for(let i=1;i<8;i++) bass+=freq[i]; bass/=7*255;
-  let ci=-1; for(let i=0;i<list.length;i++) if(t>=list[i].t-0.25) ci=i;
-  const s={tp:clamp(t/dur),bass,accent:accentIn.value,list,ci,L:null,p:1};
-  if(ci>=0){ const L=list[ci];
-    if(t<=L.end+0.3){ s.L=L; s.N=list[ci+1]; s.p=demo?clamp((t-L.t)/((L.end-L.t)*0.85)):progress(L,t); }
-  }
-  ctx.save(); R[theme](t,s,textOpts()); ctx.restore();
-  ctx.fillStyle='rgba(255,255,255,.15)'; ctx.fillRect(0,H-5,W,5);
-  ctx.fillStyle=accentIn.value; ctx.fillRect(0,H-5,W*clamp(t/dur),5);
+async function loadReport(force){
+  const ym = $('#ym').value; if (!ym) return;
+  const key = curCo + '|' + ym;
+  if (!force && CACHE.rep[key]) return drawReport(CACHE.rep[key]);
+  $('#rep').innerHTML = '<div class="loading">Loading...</div>';
+  try {
+    const r = await apiGet({ action: 'report', company: curCo, ym });
+    CACHE.rep[key] = r;
+    drawReport(r);
+  } catch(e){ $('#rep').innerHTML = '<div class="card">Error: ' + esc(e.message || e) + '</div>'; }
 }
-let demoT0=null, demoRaf=null;
-function demoLoop(){
-  cancelAnimationFrame(demoRaf);
-  const f=(now)=>{
-    if(lines.length && !demoForce) { demoRaf=null; return; }
-    if(!player.paused || syncing) { demoRaf=null; return; }
-    if(demoT0===null) demoT0=now;
-    const t=((now-demoT0)/1000)%16; draw(t,true);
-    if(demoForce && (now-demoT0)/1000>16){ demoForce=false; demoT0=null; redraw(); return; }
-    demoRaf=requestAnimationFrame(f);
-  };
-  demoRaf=requestAnimationFrame(f);
-}
-let demoForce=false;
-function redraw(){
-  if(!lines.length||demoForce){ if(!demoRaf) demoLoop(); return; }
-  draw(player.currentTime,false);
-}
-let raf=null;
-function loop(){ cancelAnimationFrame(raf); cancelAnimationFrame(demoRaf); demoRaf=null; demoForce=false; const f=()=>{ draw(player.currentTime,!lines.length); if(!player.paused||syncing) raf=requestAnimationFrame(f); }; f(); }
-player.addEventListener('play',loop);
-player.addEventListener('pause',redraw);
-player.addEventListener('seeked',()=>{ if(player.paused) redraw(); });
-player.addEventListener('loadedmetadata',()=>{parse();redraw();});
 
-/* ================= TEXT STYLE UI ================= */
-const fontsEl=document.getElementById('fonts');
-function addFontChip(id,label,css){
-  const b=document.createElement('button'); b.type='button'; b.className='fchip'; b.dataset.id=id;
-  b.innerHTML=`<span style='font:${css}'>Yaari</span><small>${label}</small>`;
-  b.onclick=()=>{ ui.font=id; markFonts(); if(id!=='default'&&document.fonts) document.fonts.load(fontCSS(FONT_MAP[id],40)).then(redraw).catch(()=>{}); redraw(); };
-  fontsEl.appendChild(b);
+function drawReport(r){
+  const c = r.counts;
+  $('#rep').innerHTML = `
+  <div class="stats">
+    <div class="stat big"><span>Salary Earned</span><b>${money(r.amount)}</b></div>
+    <div class="stat"><span>Monthly Salary</span><b>${money(r.salary)}</b></div>
+    <div class="stat"><span>Per Day (${r.divisor}d)</span><b>${money(r.rate)}</b></div>
+    <div class="stat"><span>Payable Days</span><b>${r.payableDays}</b></div>
+    <div class="stat"><span>Deduction</span><b>${money(r.deduction)}</b></div>
+    ${r.otPay ? `<div class="stat"><span>Overtime (${r.otDays}d)</span><b>${money(r.otPay)}</b></div>` : ''}
+    ${r.joiningDate ? `<div class="stat"><span>Joining Date</span><b>${dmy(r.joiningDate)}</b></div>` : ''}
+  </div>
+  <div class="stats">
+    ${['Present','Absent','Half Day','Paid Leave','Week Off','Holiday'].map(s => `<div class="stat st" style="background:var(--${s.replace(/\s/g,'')})"><span>${s}</span><b>${c[s]}</b></div>`).join('')}
+    <div class="stat st"><span>Not Marked</span><b>${r.unmarked}</b></div>
+  </div>
+  <div class="card"><h3>Late Tracker</h3>
+    <div class="stats" style="margin:0">
+      <div class="stat"><span>Late Days</span><b>${r.lateCount}</b></div>
+      <div class="stat"><span>Free Limit</span><b>${r.lateMode === 'No Penalty' ? '-' : r.freeLate}</b></div>
+      <div class="stat"><span>Penalty Days</span><b>${r.penaltyDays}</b></div>
+      <div class="stat"><span>Penalty Amount</span><b>${money(r.penaltyAmount)}</b></div>
+    </div>
+  </div>
+  ${r.plUnpaid ? `<div class="warn">${r.plUnpaid} Paid Leave ${r.plUnpaid === 1 ? 'day' : 'days'} above monthly limit (${r.plQuota}).</div>` : ''}
+  ${r.unmarked ? `<div class="warn">${r.unmarked} ${r.unmarked === 1 ? 'day' : 'days'} not marked.</div>` : ''}
+  <div class="card scroll"><table><thead><tr><th>Date</th><th>Day</th><th>Status</th><th>Check-In</th><th>Check-Out</th><th>Late</th><th>Remark</th><th class="r">Pay</th></tr></thead><tbody>
+  ${r.days.map(d => `<tr class="${d.day === 'Sun' ? 'sun' : ''}"><td>${dmy(d.date)}</td><td>${d.day}</td>
+    <td><span class="badge ${cls(d.status)}">${d.status}</span>${d.ot ? ' <span class="badge s-Holiday">OT</span>' : ''}</td><td>${esc(d.checkIn) || '-'}</td><td>${esc(d.checkOut) || '-'}</td>
+    <td>${d.late ? '<span class="badge s-HalfDay">Late</span>' : '-'}</td><td>${esc(d.remark)}</td><td class="r">${d.pay ? money(d.pay) : '-'}</td></tr>`).join('')}
+  </tbody></table></div>`;
 }
-addFontChip('default','Design ka font',"800 26px Poppins, Arial, sans-serif");
-FONTS.forEach(f=>addFontChip(f.id,f.name,fontCSS(f,26).replace(/"/g,"'")));
-function markFonts(){ fontsEl.querySelectorAll('.fchip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===ui.font)); }
-markFonts();
-function fillSelect(id,map,key){
-  const el=document.getElementById(id);
-  el.innerHTML=`<option value="default">Design default</option>`+Object.entries(map).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-  el.onchange=()=>{ ui[key]=el.value; redraw(); };
-}
-fillSelect('animSel',ANIMS,'anim'); fillSelect('fxSel',EFFECTS,'effect');
-fillSelect('posSel',{top:'Upar',center:'Beech mein',bottom:'Neeche'},'pos');
-fillSelect('caseSel',{on:'CAPITAL LETTERS',off:'Normal'},'upper');
-fillSelect('nextSel',{on:'Haan',off:'Nahi'},'next');
-const sizeIn=document.getElementById('sizeIn'), sizeVal=document.getElementById('sizeVal');
-sizeIn.oninput=()=>{ ui.size=+sizeIn.value; sizeVal.textContent=sizeIn.value+'%'; redraw(); };
-const colorIn=document.getElementById('colorIn'); colorIn.oninput=()=>{ ui.color=colorIn.value; redraw(); };
-document.getElementById('styleReset').onclick=()=>{
-  Object.assign(ui,{font:'default',anim:'default',effect:'default',pos:'default',upper:'default',next:'default',size:100,color:'#ffffff'});
-  ['animSel','fxSel','posSel','caseSel','nextSel'].forEach(id=>document.getElementById(id).value='default');
-  sizeIn.value=100; sizeVal.textContent='100%'; colorIn.value='#ffffff'; markFonts(); redraw();
-};
-document.getElementById('demoBtn').onclick=()=>{ if(!player.paused) player.pause(); demoForce=true; demoT0=null; cancelAnimationFrame(demoRaf); demoRaf=null; demoLoop(); };
 
-/* ================= PREVIEW / RECORD ================= */
-document.getElementById('previewBtn').onclick=()=>{
-  if(!player.src){setStatus('Song daaliye.');return;}
-  if(!parse()){setStatus('Lyrics mein timing nahi mili — Auto Sync ya Tap Sync use karein.');return;}
-  ensureAudio(); audioCtx.resume(); player.currentTime=0; player.play();
-};
-document.getElementById('recBtn').onclick=async()=>{
-  if(!player.src||!bgImg){setStatus('Song aur image dono daaliye.');return;}
-  if(!parse()){setStatus('Lyrics mein timing nahi mili — Auto Sync ya Tap Sync use karein.');return;}
-  ensureAudio(); await audioCtx.resume();
-  const stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
-  const types=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
-  const mime=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
-  recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6});
-  chunks=[]; recorder.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  recorder.onstop=()=>{
-    const ext=mime.includes('mp4')?'mp4':'webm', blob=new Blob(chunks,{type:mime||'video/webm'});
-    const name=(audioFile?audioFile.name.replace(/\.[^.]+$/,''):'lyrical-video')+'-'+theme+'.'+ext;
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setStatus(`Video ready! ${name} download ho gayi.`+(ext==='webm'?' (MP4 ke liye latest Chrome/Edge use karein.)':''));
-    document.getElementById('stopBtn').disabled=true;
-  };
-  player.currentTime=0; recorder.start(1000); player.play();
-  document.getElementById('stopBtn').disabled=false;
-  setStatus('Recording… poora gaana real-time mein chalega. Is tab ko open aur saamne rakhein.');
-};
-document.getElementById('stopBtn').onclick=()=>{ cancelExport=true; if(syncing) finishSync(); player.pause(); if(recorder&&recorder.state==='recording') recorder.stop(); };
+/* ---------- Part-Time Work ---------- */
+function renderPT(){
+  const ym = window._ym || ymNow();
+  $('#main').innerHTML = `
+  <div class="bar"><h2>Part-Time Work</h2><button class="ghost" id="refBtn">Refresh</button></div>
+  <div class="card"><h3>New Entry</h3>
+    <div class="grid2">
+      <div><label>Date</label><input type="date" id="ptDate" value="${CFG.today}"></div>
+      <div><label>Work Type</label><select id="ptType">${CFG.ptTypes.map(t => `<option>${esc(t)}</option>`).join('')}</select></div>
+      <div><label>Amount Earned</label><input type="number" id="ptAmt" min="0" step="0.01" placeholder="0.00"></div>
+      <div><label>Details</label><input type="text" id="ptDet" placeholder="Customer / Vehicle no."></div>
+      <div><label>Remark</label><input type="text" id="ptRem" placeholder="Optional"></div>
+    </div>
+    <div style="margin-top:14px"><button class="primary" id="ptSave">Save Entry</button></div>
+  </div>
+  <div class="card"><div class="row"><div style="width:180px"><label>Month</label><input type="month" id="ym" value="${ym}"></div></div></div>
+  <div id="rep"><div class="loading">Loading...</div></div>`;
+  $('#ym').onchange = () => { window._ym = $('#ym').value; loadPT(false); };
+  $('#refBtn').onclick = () => loadPT(true);
+  $('#ptSave').onclick = savePT;
+  loadPT(false);
+}
 
-/* ================= FAST EXPORT (WebCodecs → MP4, faster than real-time) ================= */
-let exporting=false, cancelExport=false;
-const prog=document.getElementById('prog');
-// --- small radix-2 FFT, used to rebuild the visualizer without playing the song ---
-const FFT_N=1024, fftRe=new Float32Array(FFT_N), fftIm=new Float32Array(FFT_N), fftWin=new Float32Array(FFT_N), fftSmooth=new Float32Array(FFT_N/2);
-for(let i=0;i<FFT_N;i++){ const a=2*Math.PI*i/(FFT_N-1); fftWin[i]=0.42-0.5*Math.cos(a)+0.08*Math.cos(2*a); } // Blackman (same as AnalyserNode)
-const fftRev=new Uint16Array(FFT_N); for(let i=0,b=Math.log2(FFT_N);i<FFT_N;i++){ let r=0; for(let k=0;k<b;k++) r|=((i>>k)&1)<<(b-1-k); fftRev[i]=r; }
-function fft(){
-  for(let i=0;i<FFT_N;i++){ const j=fftRev[i]; if(j>i){ let t=fftRe[i]; fftRe[i]=fftRe[j]; fftRe[j]=t; t=fftIm[i]; fftIm[i]=fftIm[j]; fftIm[j]=t; } }
-  for(let size=2;size<=FFT_N;size<<=1){ const h=size>>1, step=-2*Math.PI/size;
-    for(let s=0;s<FFT_N;s+=size) for(let k=0;k<h;k++){ const a=step*k, c=Math.cos(a), si=Math.sin(a), i=s+k, j=i+h;
-      const tr=fftRe[j]*c-fftIm[j]*si, ti=fftRe[j]*si+fftIm[j]*c; fftRe[j]=fftRe[i]-tr; fftIm[j]=fftIm[i]-ti; fftRe[i]+=tr; fftIm[i]+=ti; } }
+async function savePT(){
+  const btn = $('#ptSave'); btn.disabled = true; btn.textContent = 'Saving...';
+  try {
+    await apiPost({ action: 'savePartTime', date: $('#ptDate').value, type: $('#ptType').value, amount: $('#ptAmt').value, details: $('#ptDet').value, remark: $('#ptRem').value });
+    toast('Entry saved');
+    $('#ptAmt').value = ''; $('#ptDet').value = ''; $('#ptRem').value = '';
+    const ym = $('#ptDate').value.slice(0, 7);
+    if (ym) { window._ym = ym; $('#ym').value = ym; delete CACHE.pt[ym]; delete CACHE.sum[ym]; }
+    loadPT(true);
+  } catch(e){ toast('Error: ' + (e.message || e), 5000); }
+  btn.disabled = false; btn.textContent = 'Save Entry';
 }
-function offlineFreq(t){
-  const L=decoded.getChannelData(0), R=decoded.numberOfChannels>1?decoded.getChannelData(1):L, sr=decoded.sampleRate;
-  const end=Math.floor(t*sr);
-  for(let i=0;i<FFT_N;i++){ const k=end-FFT_N+i; fftRe[i]=k>=0&&k<L.length?(L[k]+R[k])*0.5*fftWin[i]:0; fftIm[i]=0; }
-  fft();
-  for(let k=0;k<FFT_N/2;k++){
-    const m=Math.hypot(fftRe[k],fftIm[k])/FFT_N;
-    fftSmooth[k]=0.75*fftSmooth[k]+0.25*m;
-    const db=20*Math.log10(fftSmooth[k]+1e-12);
-    freq[k]=clamp(Math.round(255*(db+100)/70),0,255);
-  }
-}
-async function pickConfig(){
-  const v=[['avc1.640028','avc'],['avc1.4d0028','avc'],['avc1.42002a','avc'],['vp09.00.40.08','vp9'],['av01.0.08M.08','av1']];
-  let video=null, audio=null;
-  for(const [codec,mux] of v){
-    const cfg={codec,width:W,height:H,bitrate:4_500_000,framerate:30};
-    try{ if((await VideoEncoder.isConfigSupported(cfg)).supported){ video={cfg,mux}; break; } }catch(e){}
-  }
-  const ch=Math.min(2,decoded.numberOfChannels), sr=decoded.sampleRate;
-  for(const [codec,mux] of [['mp4a.40.2','aac'],['opus','opus']]){
-    const cfg={codec,sampleRate:sr,numberOfChannels:ch,bitrate:192000};
-    try{ if((await AudioEncoder.isConfigSupported(cfg)).supported){ audio={cfg,mux}; break; } }catch(e){}
-  }
-  return {video,audio};
-}
-const fmtTime=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-async function fastExport(){
-  if(!window.VideoEncoder||!window.AudioEncoder||!window.Mp4Muxer){ setStatus('Is browser mein fast export nahi hai — "Real-time record" use karein, ya latest Chrome/Edge kholein.'); return; }
-  if(!player.src||!bgImg){ setStatus('Song aur image dono daaliye.'); return; }
-  if(!decoded){ setStatus('Song abhi load ho raha hai, thoda rukiye…'); return; }
-  if(!parse()){ setStatus('Lyrics mein timing nahi mili — Auto Sync ya Tap Sync use karein.'); return; }
-  const {video,audio}=await pickConfig();
-  if(!video){ setStatus('Is computer pe video encoder nahi mila — "Real-time record" use karein.'); return; }
-  if(document.fonts) await document.fonts.ready;
-  player.pause(); exporting=true; cancelExport=false; fftSmooth.fill(0);
-  const btns=['fastBtn','recBtn','previewBtn'].map(id=>document.getElementById(id)); btns.forEach(b=>b.disabled=true);
-  document.getElementById('stopBtn').disabled=false; prog.hidden=false; prog.value=0;
-  let err=null;
-  try{
-    const dur=decoded.duration, total=Math.ceil(dur*30);
-    const muxer=new Mp4Muxer.Muxer({
-      target:new Mp4Muxer.ArrayBufferTarget(),
-      video:{codec:video.mux,width:W,height:H,frameRate:30},
-      audio:audio?{codec:audio.mux,numberOfChannels:audio.cfg.numberOfChannels,sampleRate:audio.cfg.sampleRate}:undefined,
-      fastStart:'in-memory', firstTimestampBehavior:'offset'
-    });
-    const venc=new VideoEncoder({output:(c,m)=>muxer.addVideoChunk(c,m), error:e=>err=e});
-    venc.configure({...video.cfg, latencyMode:'quality', ...(video.mux==='avc'?{avc:{format:'avc'}}:{})});
-    // audio: encode the whole track up-front (fast)
-    let aenc=null;
-    if(audio){
-      aenc=new AudioEncoder({output:(c,m)=>muxer.addAudioChunk(c,m), error:e=>err=e});
-      aenc.configure(audio.cfg);
-      const ch=audio.cfg.numberOfChannels, sr=audio.cfg.sampleRate, n=decoded.length, BLOCK=sr; // 1s blocks
-      const chans=[...Array(ch)].map((_,c)=>decoded.getChannelData(c));
-      for(let off=0;off<n;off+=BLOCK){
-        const len=Math.min(BLOCK,n-off), data=new Float32Array(len*ch);
-        for(let c=0;c<ch;c++) data.set(chans[c].subarray(off,off+len),c*len);
-        const ad=new AudioData({format:'f32-planar',sampleRate:sr,numberOfFrames:len,numberOfChannels:ch,timestamp:Math.round(off/sr*1e6),data});
-        aenc.encode(ad); ad.close();
-      }
-    }
-    const t0=performance.now();
-    for(let i=0;i<total;i++){
-      if(cancelExport||err) break;
-      const t=i/30;
-      offlineFreq(t);
-      draw(t,false);
-      const frame=new VideoFrame(cv,{timestamp:Math.round(i*1e6/30),duration:Math.round(1e6/30)});
-      venc.encode(frame,{keyFrame:i%90===0}); frame.close();
-      while(venc.encodeQueueSize>6) await new Promise(r=>setTimeout(r,1));
-      if(i%15===0){
-        const pct=i/total, el=(performance.now()-t0)/1000, eta=pct>0.02?el/pct-el:0;
-        prog.value=pct*100;
-        setStatus(`⚡ Video ban rahi hai… ${Math.round(pct*100)}%  (${fmtTime(t)} / ${fmtTime(dur)})`+(eta?`  · lagbhag ${Math.ceil(eta)} sec baaki`:''));
-        await new Promise(r=>setTimeout(r,0));
-      }
-    }
-    if(cancelExport){ venc.close(); aenc&&aenc.close(); setStatus('Export cancel ho gaya.'); return; }
-    if(err) throw err;
-    setStatus('Final file ban rahi hai…');
-    await venc.flush(); if(aenc) await aenc.flush();
-    muxer.finalize();
-    const blob=new Blob([muxer.target.buffer],{type:'video/mp4'});
-    const name=(audioFile?audioFile.name.replace(/\.[^.]+$/,''):'lyrical-video')+'-'+theme+'.mp4';
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
-    document.body.appendChild(a); a.click(); a.remove();
-    const secs=Math.round((performance.now()-t0)/1000);
-    const odd=[video.mux!=='avc'?'video '+video.mux.toUpperCase():'', audio&&audio.mux!=='aac'?'audio Opus':''].filter(Boolean).join(' + ');
-    const note=odd?` (Note: is browser mein ${odd} encoder use hua — VLC/Chrome/YouTube pe chalegi; WhatsApp/Instagram ke liye Windows ya Mac ke Chrome/Edge se banayein.)`:'';
-    setStatus(`✅ Video ready! ${name} (${(blob.size/1048576).toFixed(1)} MB) sirf ${secs} sec mein ban gayi.`+(audio?'':' ⚠ Audio encoder nahi mila, video bina awaaz ke hai.')+note);
-    prog.value=100;
-  }catch(e){
-    setStatus('Fast export fail hua: '+(e.message||e)+' — "Real-time record" try karein.');
-  }finally{
-    exporting=false; btns.forEach(b=>b.disabled=false); document.getElementById('stopBtn').disabled=true;
-    setTimeout(()=>prog.hidden=true,4000); redraw();
-  }
-}
-document.getElementById('fastBtn').onclick=fastExport;
 
-document.fonts&&document.fonts.ready.then(redraw);
-FONTS.forEach(f=>document.fonts&&document.fonts.load(fontCSS(f,40)).then(()=>{ if(player.paused) redraw(); }).catch(()=>{}));
-redraw();
+async function loadPT(force){
+  const ym = $('#ym').value; if (!ym) return;
+  if (!force && CACHE.pt[ym]) return drawPT(CACHE.pt[ym]);
+  $('#rep').innerHTML = '<div class="loading">Loading...</div>';
+  try {
+    const r = await apiGet({ action: 'pt', ym });
+    CACHE.pt[ym] = r;
+    drawPT(r);
+  } catch(e){ $('#rep').innerHTML = '<div class="card">Error: ' + esc(e.message || e) + '</div>'; }
+}
+
+function drawPT(r){
+  $('#rep').innerHTML = `
+  <div class="stats">
+    <div class="stat big"><span>Part-Time Income</span><b>${money(r.total)}</b></div>
+    <div class="stat"><span>Entries</span><b>${r.count}</b></div>
+    ${r.byType.map(t => `<div class="stat"><span>${esc(t.type)}</span><b>${money(t.amount)}</b></div>`).join('')}
+  </div>
+  <div class="card scroll">${r.list.length ? `<table><thead><tr><th>Date</th><th>Work Type</th><th>Details</th><th>Remark</th><th class="r">Amount</th></tr></thead><tbody>
+    ${r.list.map(x => `<tr><td>${dmy(x.date)}</td><td>${esc(x.type)}</td><td>${esc(x.details) || '-'}</td><td>${esc(x.remark) || '-'}</td><td class="r">${money(x.amount)}</td></tr>`).join('')}
+    <tr><td colspan="4"><b>Total</b></td><td class="r"><b>${money(r.total)}</b></td></tr></tbody></table>` : '<div class="loading">No entries for this month.</div>'}</div>`;
+}
+
+/* ---------- Monthly Income ---------- */
+function renderSummary(){
+  const ym = window._ym || ymNow();
+  $('#main').innerHTML = `
+  <div class="bar"><h2>Monthly Income</h2><button class="ghost" id="refBtn">Refresh</button></div>
+  <div class="card"><div class="row"><div style="width:180px"><label>Month</label><input type="month" id="ym" value="${ym}"></div></div></div>
+  <div id="rep"><div class="loading">Loading...</div></div>`;
+  $('#ym').onchange = () => { window._ym = $('#ym').value; loadSummary(false); };
+  $('#refBtn').onclick = () => loadSummary(true);
+  loadSummary(false);
+}
+
+async function loadSummary(force){
+  const ym = $('#ym').value; if (!ym) return;
+  if (!force && CACHE.sum[ym]) return drawSummary(CACHE.sum[ym]);
+  $('#rep').innerHTML = '<div class="loading">Loading...</div>';
+  try {
+    const r = await apiGet({ action: 'summary', ym });
+    CACHE.sum[ym] = r;
+    drawSummary(r);
+  } catch(e){ $('#rep').innerHTML = '<div class="card">Error: ' + esc(e.message || e) + '</div>'; }
+}
+
+function drawSummary(r){
+  $('#rep').innerHTML = `
+  <div class="stats">
+    <div class="stat big"><span>Total Monthly Income</span><b>${money(r.totalIncome)}</b></div>
+    <div class="stat"><span>Salary Earned</span><b>${money(r.salaryTotal)}</b></div>
+    <div class="stat"><span>Part-Time Income</span><b>${money(r.partTime)}</b></div>
+    <div class="stat"><span>Full Salary</span><b>${money(r.fullSalaryTotal)}</b></div>
+  </div>
+  <div class="card scroll"><table><thead><tr><th>Source</th><th class="r">Salary</th><th class="r">P</th><th class="r">A</th><th class="r">HD</th><th class="r">PL</th><th class="r">WO</th><th class="r">H</th><th class="r">Late</th><th class="r">Cut</th><th class="r">Days</th><th class="r">Amount</th></tr></thead><tbody>
+  ${r.list.map(x => `<tr><td><b>${esc(x.company)}</b>${x.unmarked ? `<br><small style="color:#b27400">${x.unmarked} unmarked</small>` : ''}</td><td class="r">${money(x.salary)}</td>
+    <td class="r">${x.counts['Present']}</td><td class="r">${x.counts['Absent']}</td><td class="r">${x.counts['Half Day']}</td><td class="r">${x.counts['Paid Leave']}</td><td class="r">${x.counts['Week Off']}</td><td class="r">${x.counts['Holiday']}</td>
+    <td class="r">${x.lateCount}</td><td class="r">${x.penaltyDays}</td><td class="r">${x.payableDays}</td><td class="r"><b>${money(x.amount)}</b></td></tr>`).join('')}
+  <tr><td><b>Part-Time</b><br><small>${r.partTimeCount} ${r.partTimeCount === 1 ? 'entry' : 'entries'}</small></td><td colspan="10"></td><td class="r"><b>${money(r.partTime)}</b></td></tr>
+  <tr><td><b>Total Income</b></td><td colspan="10"></td><td class="r"><b>${money(r.totalIncome)}</b></td></tr>
+  </tbody></table></div>`;
+}
+
+boot();
 </script>
 </body>
 </html>
