@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -69,6 +69,20 @@ input,select{
 }
 input:focus,select:focus{outline:none;border-color:var(--accent)}
 input:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed}
+
+/* ---------- dd/mm/yyyy date box ---------- */
+.datewrap{position:relative;display:flex;align-items:center}
+.datewrap input[type=text]{padding-right:44px;letter-spacing:.2px}
+.calbtn{
+  position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  width:34px;height:32px;border-radius:7px;display:grid;place-items:center;
+  color:var(--g2);background:#f1f5f9;overflow:hidden;cursor:pointer;
+}
+.calbtn:active{background:#e2e8f0}
+.calbtn input[type=date]{
+  position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;
+}
+
 button.primary{
   background:var(--g2);color:#fff;border:0;padding:10px 22px;border-radius:9px;font:600 14px inherit;cursor:pointer;
 }
@@ -170,7 +184,7 @@ tr.sun td{background:#fffbeb}
 
 <script>
 // YAHAN APNA APPS SCRIPT WEB APP URL (/exec) PASTE KAREIN:
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyXt07Z7sINX8F7IyPtP6JWGa8GEckxFWAdE7MDqPPTWxovubPNRwVTjKU17k_Y_q79/exec';
+const SCRIPT_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
 
 let CFG = null, page = 'mark', curCo = null, selCo = null, selDate = null;
 const CACHE = { rep: {}, pt: {}, sum: {} };
@@ -211,7 +225,67 @@ function ymNow(){ return CFG.today.slice(0, 7); }
 function toMin(s){ if (!s) return null; const m = /^(\d{1,2}):(\d{2})/.exec(s); return m ? (+m[1]) * 60 + (+m[2]) : null; }
 function minStr(m){ if (m == null) return ''; let h = Math.floor(m / 60); const mi = m % 60, ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0') + ' ' + ap; }
 function minVal(m){ if (m == null) return ''; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
-const dmy = s => s.split('-').reverse().join('-');
+
+/* ---------- dd/mm/yyyy helpers ---------- */
+const dmy = s => s ? s.split('-').reverse().join('/') : '';
+
+function dmyToIso(s) {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s || '').trim());
+  if (!m) return null;
+  const dd = +m[1], mm = +m[2], yyyy = +m[3];
+  if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return null;
+  const dt = new Date(yyyy, mm - 1, dd, 12);
+  if (dt.getFullYear() !== yyyy || dt.getMonth() !== mm - 1 || dt.getDate() !== dd) return null;
+  return String(yyyy).padStart(4, '0') + '-' + String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+}
+
+function maskDmy(el) {
+  let v = el.value.replace(/\D/g, '').slice(0, 8);
+  if (v.length > 4) v = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4);
+  else if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2);
+  el.value = v;
+}
+
+function dateFieldHtml(txtId, pickId, isoVal) {
+  return `
+    <div class="datewrap">
+      <input type="text" id="${txtId}" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" value="${dmy(isoVal)}">
+      <span class="calbtn" title="Pick date">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <input type="date" id="${pickId}" value="${isoVal}">
+      </span>
+    </div>`;
+}
+
+function bindDateField(txtId, pickId, onChangeIso) {
+  const txt = $('#' + txtId);
+  const pick = $('#' + pickId);
+  pick.onchange = () => {
+    if (!pick.value) return;
+    txt.value = dmy(pick.value);
+    if (onChangeIso) onChangeIso(pick.value);
+  };
+  txt.oninput = () => {
+    maskDmy(txt);
+    if (txt.value.length === 10) {
+      const iso = dmyToIso(txt.value);
+      if (iso) {
+        pick.value = iso;
+        if (onChangeIso) onChangeIso(iso);
+      }
+    }
+  };
+  txt.onblur = () => {
+    const iso = dmyToIso(txt.value);
+    if (iso) {
+      txt.value = dmy(iso);
+      pick.value = iso;
+      if (onChangeIso) onChangeIso(iso);
+    } else if (pick.value) {
+      txt.value = dmy(pick.value);
+    }
+  };
+}
 
 async function boot(){
   try { CFG = await apiGet({ action: 'init' }); } catch(e){
@@ -244,6 +318,7 @@ function render(){
 
 /* ---------- Mark Attendance ---------- */
 function renderMark(){
+  const curIso = selDate || CFG.today;
   $('#main').innerHTML = `
   <div class="bar"><h2>Mark Attendance</h2></div>
   <div class="card">
@@ -253,22 +328,26 @@ function renderMark(){
         <select id="attCo">${CFG.companies.map(c => `<option value="${esc(c)}"${c === selCo ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
       </div>
       <div>
-        <label>Date</label>
-        <input type="date" id="attDate" value="${selDate || CFG.today}">
+        <label>Date (dd/mm/yyyy)</label>
+        ${dateFieldHtml('attDate', 'attDatePick', curIso)}
       </div>
     </div>
     <div id="attForm"></div>
   </div>
   <div id="attExtra"></div>`;
   $('#attCo').onchange = () => { selCo = $('#attCo').value; renderAttForm(); renderAttExtra(); };
-  $('#attDate').onchange = () => { selDate = $('#attDate').value; renderAttForm(); renderAttExtra(); };
+  bindDateField('attDate', 'attDatePick', iso => {
+    selDate = iso;
+    renderAttForm();
+    renderAttExtra();
+  });
   renderAttForm();
   renderAttExtra();
 }
 
 function renderAttForm(){
   const co = $('#attCo').value;
-  const ds = $('#attDate').value;
+  const ds = selDate || CFG.today;
   const r = CFG.rules[co] || {};
   const ex = (CFG.att[co] || {})[ds];
   if (ex) {
@@ -326,7 +405,7 @@ function holNameClient(co, ds){
 
 function renderAttExtra(){
   const co = $('#attCo').value;
-  const ds = $('#attDate').value || CFG.today;
+  const ds = selDate || CFG.today;
   const ym = ds.slice(0, 7);
   const r = CFG.rules[co] || {};
   const coAtt = CFG.att[co] || {};
@@ -409,7 +488,8 @@ function renderAttExtra(){
   document.querySelectorAll('#attExtra .ritem').forEach(el => {
     el.onclick = () => {
       selDate = el.dataset.dt;
-      $('#attDate').value = selDate;
+      $('#attDate').value = dmy(selDate);
+      $('#attDatePick').value = selDate;
       renderAttForm();
       renderAttExtra();
     };
@@ -438,12 +518,14 @@ function updatePreview(){
 
 async function save(){
   const company = $('#attCo').value;
-  const date = $('#attDate').value;
+  const date = dmyToIso($('#attDate').value);
   const status = $('#attSt').value;
   const checkIn = $('#attCi').value;
   const checkOut = $('#attCoTime').value;
   const remark = $('#attRm').value;
-  if (!company || !date || !status) return toast('Please fill all required fields.');
+  if (!date) return toast('Please enter a valid date (dd/mm/yyyy).');
+  if (!company || !status) return toast('Please fill all required fields.');
+  selDate = date;
   const btn = $('#saveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
   try {
     const r = await apiPost({ action: 'saveAttendance', company, date, status, checkIn, checkOut, remark });
@@ -525,7 +607,7 @@ function renderPT(){
   <div class="bar"><h2>Part-Time Work</h2><button class="ghost" id="refBtn">Refresh</button></div>
   <div class="card"><h3>New Entry</h3>
     <div class="grid2">
-      <div><label>Date</label><input type="date" id="ptDate" value="${CFG.today}"></div>
+      <div><label>Date (dd/mm/yyyy)</label>${dateFieldHtml('ptDate', 'ptDatePick', CFG.today)}</div>
       <div><label>Work Type</label><select id="ptType">${CFG.ptTypes.map(t => `<option>${esc(t)}</option>`).join('')}</select></div>
       <div><label>Amount Earned</label><input type="number" id="ptAmt" min="0" step="0.01" placeholder="0.00"></div>
       <div><label>Details</label><input type="text" id="ptDet" placeholder="Customer / Vehicle no."></div>
@@ -535,6 +617,7 @@ function renderPT(){
   </div>
   <div class="card"><div class="row"><div style="width:180px"><label>Month</label><input type="month" id="ym" value="${ym}"></div></div></div>
   <div id="rep"><div class="loading">Loading...</div></div>`;
+  bindDateField('ptDate', 'ptDatePick');
   $('#ym').onchange = () => { window._ym = $('#ym').value; loadPT(false); };
   $('#refBtn').onclick = () => loadPT(true);
   $('#ptSave').onclick = savePT;
@@ -542,12 +625,14 @@ function renderPT(){
 }
 
 async function savePT(){
+  const date = dmyToIso($('#ptDate').value);
+  if (!date) return toast('Please enter a valid date (dd/mm/yyyy).');
   const btn = $('#ptSave'); btn.disabled = true; btn.textContent = 'Saving...';
   try {
-    await apiPost({ action: 'savePartTime', date: $('#ptDate').value, type: $('#ptType').value, amount: $('#ptAmt').value, details: $('#ptDet').value, remark: $('#ptRem').value });
+    await apiPost({ action: 'savePartTime', date, type: $('#ptType').value, amount: $('#ptAmt').value, details: $('#ptDet').value, remark: $('#ptRem').value });
     toast('Entry saved');
     $('#ptAmt').value = ''; $('#ptDet').value = ''; $('#ptRem').value = '';
-    const ym = $('#ptDate').value.slice(0, 7);
+    const ym = date.slice(0, 7);
     if (ym) { window._ym = ym; $('#ym').value = ym; delete CACHE.pt[ym]; delete CACHE.sum[ym]; }
     loadPT(true);
   } catch(e){ toast('Error: ' + (e.message || e), 5000); }
