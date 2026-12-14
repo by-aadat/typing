@@ -104,19 +104,79 @@ button.ghost:hover{background:#f1f5f9}
 .stat.big b{font-size:18px;margin-top:0}
 .stat.st{border-left-color:rgba(0,0,0,.18)}
 
-/* ---------- Mark Attendance Overview & Recent Widget ---------- */
-.ovhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.ovhead h3{margin:0}
-.jpill{font-size:11px;font-weight:500;color:var(--g1);background:#ecfdf5;border:1px solid #a7f3d0;padding:3px 9px;border-radius:99px}
-.pbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#f1f5f9;margin-bottom:10px;gap:1px}
-.pbar div{height:100%;transition:width .25s ease}
-.minigrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.mini{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:center}
+/* ---------- Creative Animated Attendance Pulse Card ---------- */
+.pulsecard{
+  position:relative;overflow:hidden;border-radius:14px;padding:16px;margin-bottom:12px;
+  background:linear-gradient(135deg,#f8fcf9 0%,#eef8f2 55%,#fefcf3 100%);
+  border:1px solid #d7ebe0;box-shadow:var(--shadow);
+}
+.orb{
+  position:absolute;border-radius:50%;pointer-events:none;opacity:.45;
+  animation:orbFloat 7s ease-in-out infinite;
+}
+.orb1{width:130px;height:130px;right:-28px;top:-34px;background:radial-gradient(circle,#a7f3d0 0%,transparent 70%)}
+.orb2{width:100px;height:100px;left:35%;bottom:-40px;background:radial-gradient(circle,#fde68a 0%,transparent 70%);animation-delay:-3.5s}
+@keyframes orbFloat{
+  0%,100%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(-8px,6px,0) scale(1.08)}
+}
+.pulsehead{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.pulsehead h3{margin:0}
+.jpill{font-size:11px;font-weight:500;color:var(--g1);background:#ffffff;border:1px solid #bbf7d0;padding:3px 10px;border-radius:99px}
+.pulsebody{position:relative;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ringbox{position:relative;width:84px;height:84px;flex:none;display:grid;place-items:center}
+.ringbox svg{width:84px;height:84px;transform:rotate(-90deg)}
+.ringtrack{fill:none;stroke:#dcece3;stroke-width:7}
+.ringprog{
+  fill:none;stroke:url(#ringGrad);stroke-width:7;stroke-linecap:round;
+  stroke-dasharray:213.63;stroke-dashoffset:213.63;
+  transition:stroke-dashoffset .85s cubic-bezier(.22,1,.36,1);
+}
+.ringtxt{position:absolute;text-align:center;line-height:1.1}
+.ringtxt b{display:block;font-size:16px;font-weight:700;color:var(--g1)}
+.ringtxt small{font-size:9.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.pulseinfo{flex:1;min-width:200px}
+.statusrow{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--g1);margin-bottom:8px}
+.livepulse{
+  width:8px;height:8px;border-radius:50%;background:#16a34a;position:relative;flex:none;
+}
+.livepulse::after{
+  content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #22c55e;
+  animation:pingDot 1.8s cubic-bezier(0,0,.2,1) infinite;
+}
+@keyframes pingDot{
+  0%{transform:scale(.7);opacity:.9}
+  100%{transform:scale(1.9);opacity:0}
+}
+.shiftbar{height:6px;border-radius:99px;background:#dcece3;overflow:hidden;margin-bottom:10px;position:relative}
+.shiftfill{
+  height:100%;border-radius:99px;background:linear-gradient(90deg,var(--g2),var(--accent),var(--gold));
+  background-size:200% 100%;animation:shimmerBar 2.8s linear infinite;transition:width .7s ease;
+}
+@keyframes shimmerBar{
+  0%{background-position:100% 0}
+  100%{background-position:-100% 0}
+}
+.minigrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mini{
+  background:rgba(255,255,255,.88);border:1px solid #e2eee7;border-radius:8px;padding:6px 8px;text-align:center;
+  transition:transform .18s ease;
+}
+.mini:hover{transform:translateY(-2px)}
 .mini span{display:block;font-size:10px;color:var(--mute)}
-.mini b{display:block;font-size:13px;font-weight:600;margin-top:1px}
+.mini b{display:block;font-size:13.5px;font-weight:600;margin-top:1px}
+
 .rlist{display:flex;flex-direction:column;gap:6px}
-.ritem{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;cursor:pointer;background:#fff}
-.ritem:hover{background:#f8fafc}
+.ritem{
+  display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid var(--line);
+  border-radius:8px;font-size:12.5px;cursor:pointer;background:#fff;
+  animation:slideUp .32s ease both;
+}
+.ritem:hover{background:#f8fafc;border-color:#cbd5e1}
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
 .rleft{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .rtime{color:var(--mute);font-size:11.5px}
 
@@ -150,7 +210,7 @@ tr.sun td{background:#fffbeb}
   main{padding:14px 14px 32px}
   .stats{grid-template-columns:repeat(3,1fr);gap:6px}
   .stat.big{grid-column:span 3}
-  .minigrid{grid-template-columns:repeat(3,1fr)}
+  .minigrid{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
@@ -183,8 +243,7 @@ tr.sun td{background:#fffbeb}
 <div class="toast" id="toast"></div>
 
 <script>
-// YAHAN APNA APPS SCRIPT WEB APP URL (/exec) PASTE KAREIN:
-const SCRIPT_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyXt07Z7sINX8F7IyPtP6JWGa8GEckxFWAdE7MDqPPTWxovubPNRwVTjKU17k_Y_q79/exec';
 
 let CFG = null, page = 'mark', curCo = null, selCo = null, selDate = null;
 const CACHE = { rep: {}, pt: {}, sum: {} };
@@ -194,9 +253,6 @@ const cls = s => 's-' + String(s).replace(/\s/g, '');
 const money = n => '₹' + Number(n).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
 async function apiGet(params) {
-  if (!SCRIPT_URL || SCRIPT_URL.includes('YOUR_APPS_SCRIPT')) {
-    throw new Error('Please paste your Apps Script Web App URL in SCRIPT_URL inside index.html.');
-  }
   const url = SCRIPT_URL + '?' + new URLSearchParams(params).toString();
   const res = await fetch(url);
   const data = await res.json();
@@ -205,9 +261,6 @@ async function apiGet(params) {
 }
 
 async function apiPost(payload) {
-  if (!SCRIPT_URL || SCRIPT_URL.includes('YOUR_APPS_SCRIPT')) {
-    throw new Error('Please paste your Apps Script Web App URL in SCRIPT_URL inside index.html.');
-  }
   const res = await fetch(SCRIPT_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -246,44 +299,43 @@ function maskDmy(el) {
   el.value = v;
 }
 
-function dateFieldHtml(txtId, pickId, isoVal) {
+function dateFieldHtml(txtId, pickId, isoVal, maxIso) {
   return `
     <div class="datewrap">
       <input type="text" id="${txtId}" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" value="${dmy(isoVal)}">
       <span class="calbtn" title="Pick date">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <input type="date" id="${pickId}" value="${isoVal}">
+        <input type="date" id="${pickId}" value="${isoVal}"${maxIso ? ` max="${maxIso}"` : ''}>
       </span>
     </div>`;
 }
 
-function bindDateField(txtId, pickId, onChangeIso) {
+function bindDateField(txtId, pickId, onChangeIso, maxIso) {
   const txt = $('#' + txtId);
   const pick = $('#' + pickId);
+  const applyIso = iso => {
+    if (maxIso && iso > maxIso) {
+      toast('Future date attendance is not allowed.');
+      iso = maxIso;
+    }
+    txt.value = dmy(iso);
+    pick.value = iso;
+    if (onChangeIso) onChangeIso(iso);
+  };
   pick.onchange = () => {
-    if (!pick.value) return;
-    txt.value = dmy(pick.value);
-    if (onChangeIso) onChangeIso(pick.value);
+    if (pick.value) applyIso(pick.value);
   };
   txt.oninput = () => {
     maskDmy(txt);
     if (txt.value.length === 10) {
       const iso = dmyToIso(txt.value);
-      if (iso) {
-        pick.value = iso;
-        if (onChangeIso) onChangeIso(iso);
-      }
+      if (iso) applyIso(iso);
     }
   };
   txt.onblur = () => {
     const iso = dmyToIso(txt.value);
-    if (iso) {
-      txt.value = dmy(iso);
-      pick.value = iso;
-      if (onChangeIso) onChangeIso(iso);
-    } else if (pick.value) {
-      txt.value = dmy(pick.value);
-    }
+    if (iso) applyIso(iso);
+    else if (pick.value) txt.value = dmy(pick.value);
   };
 }
 
@@ -318,7 +370,8 @@ function render(){
 
 /* ---------- Mark Attendance ---------- */
 function renderMark(){
-  const curIso = selDate || CFG.today;
+  const curIso = (selDate && selDate <= CFG.today) ? selDate : CFG.today;
+  selDate = curIso;
   $('#main').innerHTML = `
   <div class="bar"><h2>Mark Attendance</h2></div>
   <div class="card">
@@ -329,7 +382,7 @@ function renderMark(){
       </div>
       <div>
         <label>Date (dd/mm/yyyy)</label>
-        ${dateFieldHtml('attDate', 'attDatePick', curIso)}
+        ${dateFieldHtml('attDate', 'attDatePick', curIso, CFG.today)}
       </div>
     </div>
     <div id="attForm"></div>
@@ -340,7 +393,7 @@ function renderMark(){
     selDate = iso;
     renderAttForm();
     renderAttExtra();
-  });
+  }, CFG.today);
   renderAttForm();
   renderAttExtra();
 }
@@ -349,6 +402,10 @@ function renderAttForm(){
   const co = $('#attCo').value;
   const ds = selDate || CFG.today;
   const r = CFG.rules[co] || {};
+  if (ds > CFG.today) {
+    $('#attForm').innerHTML = `<div class="warn" style="margin-top:10px;margin-bottom:0">Future date attendance is not allowed.</div>`;
+    return;
+  }
   const ex = (CFG.att[co] || {})[ds];
   if (ex) {
     $('#attForm').innerHTML = `
@@ -411,25 +468,21 @@ function renderAttExtra(){
   const coAtt = CFG.att[co] || {};
   const [y, m] = ym.split('-').map(Number);
   const dim = new Date(y, m, 0).getDate();
-  const divisor = r.basis === '30 Days' ? 30 : dim;
-  const rate = (r.salary || 0) / divisor;
-  const frac = r.halfFrac == null ? 0.5 : r.halfFrac;
   const working = r.working || [true,true,true,true,true,true,true];
   const joinDs = r.joiningDate || '';
 
-  let p = 0, hd = 0, lv = 0, ab = 0, ot = 0;
+  let p = 0, hd = 0, lv = 0, ab = 0, activeDays = 0;
   for (let d = 1; d <= dim; d++) {
     const cur = ym + '-' + String(d).padStart(2, '0');
     if (joinDs && cur < joinDs) continue;
+    if (cur <= CFG.today) activeDays++;
     const dow = new Date(y, m - 1, d, 12).getDay();
     const hname = holNameClient(co, cur);
     const offDay = !working[dow] || !!hname;
     const e = coAtt[cur];
     if (e) {
-      if (offDay && (e.status === 'Present' || e.status === 'Half Day')) {
-        lv++;
-        if (!hname || r.holidayOT !== false) ot += (e.status === 'Present' ? 1 : frac);
-      } else if (e.status === 'Present') p++;
+      if (offDay && (e.status === 'Present' || e.status === 'Half Day')) lv++;
+      else if (e.status === 'Present') p++;
       else if (e.status === 'Half Day') hd++;
       else if (e.status === 'Absent') ab++;
       else lv++;
@@ -438,41 +491,73 @@ function renderAttExtra(){
     }
   }
 
-  const earned = Math.min((p + lv + hd * frac) * rate, r.salary || 0) + ot * rate * (r.otMult == null ? 1 : r.otMult);
-  const pct = n => ((n / dim) * 100).toFixed(1) + '%';
+  const scorePct = activeDays > 0 ? Math.min(100, Math.round(((p + lv + hd * 0.5) / activeDays) * 100)) : 100;
+  const circ = 213.63;
+  const targetOffset = (circ * (1 - scorePct / 100)).toFixed(2);
   const monthLabel = new Date(y, m - 1, 1).toLocaleDateString('en-IN', {month: 'long', year: 'numeric'});
+
+  // Shift status & animated progress
+  const selDow = new Date(ds + 'T12:00:00').getDay();
+  const selHol = holNameClient(co, ds);
+  const isOff = !working[selDow] || !!selHol;
+  let shiftLabel = isOff ? (selHol ? 'Holiday · ' + selHol : 'Weekly Off') : 'Working Day';
+  let shiftPct = isOff ? 100 : scorePct;
+  if (!isOff && r.start != null && r.end != null && r.end > r.start) {
+    shiftLabel = 'Shift ' + minStr(r.start) + ' – ' + minStr(r.end);
+    if (ds === CFG.today) {
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      shiftPct = Math.max(8, Math.min(100, Math.round(((nowMin - r.start) / (r.end - r.start)) * 100)));
+    } else {
+      shiftPct = 100;
+    }
+  }
 
   const recent = Object.keys(coAtt).sort().reverse().slice(0, 5);
   const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
   $('#attExtra').innerHTML = `
-  <div class="card">
-    <div class="ovhead">
+  <div class="pulsecard">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="pulsehead">
       <h3>${esc(monthLabel)} · ${esc(co)}</h3>
       ${joinDs ? `<span class="jpill">Joined: ${dmy(joinDs)}</span>` : ''}
     </div>
-    <div class="pbar">
-      <div style="width:${pct(p)};background:#22c55e" title="Present"></div>
-      <div style="width:${pct(hd)};background:#f59e0b" title="Half Day"></div>
-      <div style="width:${pct(lv)};background:#6366f1" title="Off / Leave"></div>
-      <div style="width:${pct(ab)};background:#ef4444" title="Absent"></div>
-    </div>
-    <div class="minigrid">
-      <div class="mini"><span>Present</span><b>${p}</b></div>
-      <div class="mini"><span>Half Day</span><b>${hd}</b></div>
-      <div class="mini"><span>Off / Leave</span><b>${lv}</b></div>
-      <div class="mini"><span>Absent</span><b>${ab}</b></div>
-      <div class="mini"><span>Est. Earned</span><b>${money(earned)}</b></div>
+    <div class="pulsebody">
+      <div class="ringbox">
+        <svg viewBox="0 0 84 84">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2f7a57"/>
+              <stop offset="100%" stop-color="#e3b43c"/>
+            </linearGradient>
+          </defs>
+          <circle class="ringtrack" cx="42" cy="42" r="34"></circle>
+          <circle class="ringprog" id="attRing" cx="42" cy="42" r="34"></circle>
+        </svg>
+        <div class="ringtxt"><b>${scorePct}%</b><small>Score</small></div>
+      </div>
+      <div class="pulseinfo">
+        <div class="statusrow"><span class="livepulse"></span><span>${esc(shiftLabel)}</span></div>
+        <div class="shiftbar"><div class="shiftfill" id="shiftBarFill" style="width:0%"></div></div>
+        <div class="minigrid">
+          <div class="mini"><span>Present</span><b>${p}</b></div>
+          <div class="mini"><span>Half Day</span><b>${hd}</b></div>
+          <div class="mini"><span>Off / Leave</span><b>${lv}</b></div>
+          <div class="mini"><span>Absent</span><b>${ab}</b></div>
+        </div>
+      </div>
     </div>
   </div>
   ${recent.length ? `
   <div class="card">
     <h3>Recent Entries · ${esc(co)}</h3>
     <div class="rlist">
-      ${recent.map(dtStr => {
+      ${recent.map((dtStr, idx) => {
         const e = coAtt[dtStr];
         const dw = dayNames[new Date(dtStr + 'T12:00:00').getDay()];
-        return `<div class="ritem" data-dt="${dtStr}">
+        return `<div class="ritem" data-dt="${dtStr}" style="animation-delay:${idx * 55}ms">
           <div class="rleft">
             <b>${dmy(dtStr)}</b>
             <span class="rtime">${dw}</span>
@@ -484,6 +569,13 @@ function renderAttExtra(){
       }).join('')}
     </div>
   </div>` : ''}`;
+
+  requestAnimationFrame(() => {
+    const ring = $('#attRing');
+    const bar = $('#shiftBarFill');
+    if (ring) ring.style.strokeDashoffset = targetOffset;
+    if (bar) bar.style.width = shiftPct + '%';
+  });
 
   document.querySelectorAll('#attExtra .ritem').forEach(el => {
     el.onclick = () => {
@@ -524,6 +616,7 @@ async function save(){
   const checkOut = $('#attCoTime').value;
   const remark = $('#attRm').value;
   if (!date) return toast('Please enter a valid date (dd/mm/yyyy).');
+  if (date > CFG.today) return toast('Future date attendance is not allowed.');
   if (!company || !status) return toast('Please fill all required fields.');
   selDate = date;
   const btn = $('#saveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
