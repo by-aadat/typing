@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1d4a37">
 <title>My Attendance</title>
-<link rel="icon" type="image/png" href="icon.png">
+<link id="favIcon" rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <style>
 :root{
   --ink:#1f2d27; --mute:#66756d; --line:#e5e7eb;
   --g1:#1d4a37; --g2:#2f7a57; --accent:#3d9a6d; --gold:#e3b43c;
-  --Present:#c9efd8; --Absent:#f8cfcd; --HalfDay:#fbe3b4; --PaidLeave:#cfe2f8; --WeekOff:#e2d6f5; --Holiday:#c6ece8;
+  --Present:#c9efd8; --Absent:#f8cfcd; --HalfDay:#fbe3b4; --PaidLeave:#cfe2f8; --WeekOff:#e2d6f5; --Holiday:#c6ece8; --Skip:#eceff1;
   --shadow:0 2px 10px rgba(0,0,0,.05);
 }
 *{box-sizing:border-box}
@@ -29,6 +29,20 @@ aside{
 }
 .backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,20,.25);z-index:28}
 .brand{display:flex;align-items:center;gap:12px;padding:4px 8px 16px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.iconbox{position:relative;display:inline-flex;flex:none}
+.appbadge{
+  position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;
+  border-radius:99px;background:#ef4444;color:#ffffff;font-size:10.5px;font-weight:700;
+  display:none;align-items:center;justify-content:center;border:2px solid #ffffff;
+  box-shadow:0 2px 6px rgba(239,68,68,.45);line-height:1;pointer-events:none;
+}
+.appbadge.show{display:inline-flex}
+.navbadge{
+  float:right;min-width:20px;height:20px;padding:0 6px;border-radius:99px;
+  background:#ef4444;color:#ffffff;font-size:11px;font-weight:700;
+  display:none;align-items:center;justify-content:center;line-height:1;
+}
+.navbadge.show{display:inline-flex}
 .logo{width:42px;height:42px;border-radius:10px;background:#fff;padding:2px;border:1px solid var(--line);flex:none}
 .brand b{font-size:18px;display:block;line-height:1.2;color:var(--ink)}
 .brand small{color:var(--mute);font-size:12px}
@@ -86,16 +100,80 @@ input:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed}
   position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;
 }
 
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
 button.primary{
   background:var(--g2);color:#fff;border:0;padding:10px 22px;border-radius:9px;font:600 14px inherit;cursor:pointer;
 }
 button.primary:hover{background:var(--g1)}
 button.primary:disabled{opacity:.55;cursor:not-allowed}
+button.skipbtn{
+  background:#f1f5f9;color:#475569;border:1.5px solid #cbd5e1;padding:9px 18px;border-radius:9px;font:600 14px inherit;cursor:pointer;
+}
+button.skipbtn:hover{background:#e2e8f0;color:#1e293b}
 button.ghost{
   background:#f8fafc;color:var(--ink);border:1px solid var(--line);padding:7px 12px;border-radius:8px;font:500 13px inherit;cursor:pointer;
 }
 button.ghost:hover{background:#f1f5f9}
 .locked{padding:11px 13px;border-radius:9px;font-size:13.5px;margin-top:10px}
+
+/* ---------- Classic Cartoon Animation Stage (Pure CSS/SVG, 60fps, Zero Lag) ---------- */
+.tooncard{
+  position:relative;overflow:hidden;border-radius:16px;border:1px solid var(--line);
+  box-shadow:var(--shadow);margin-bottom:12px;min-height:195px;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.toonhead{
+  position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;
+  padding:10px 14px 0;
+}
+.toonpill{
+  font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.85);color:#1f2d27;
+  box-shadow:0 2px 6px rgba(0,0,0,.07);
+}
+.toonbtn{
+  border:0;background:rgba(255,255,255,.88);color:#1f2d27;font:600 11.5px inherit;
+  padding:5px 11px;border-radius:99px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08);
+}
+.toonbtn:active{transform:scale(.95)}
+.toonstage{position:relative;width:100%;height:165px;overflow:hidden}
+.toonstage svg{width:100%;height:100%;display:block}
+
+/* Scene themes */
+.sc-sky{background:linear-gradient(180deg,#7dd3fc 0%,#bae6fd 65%,#e0f2fe 100%)}
+.sc-chase{background:linear-gradient(180deg,#fef3c7 0%,#fde68a 68%,#d97706 68%,#b45309 100%)}
+.sc-dance{background:linear-gradient(180deg,#ffedd5 0%,#fed7aa 70%,#86efac 70%,#4ade80 100%)}
+.sc-hero{background:radial-gradient(circle at 50% 50%,#064e3b 0%,#022c22 70%,#011a14 100%)}
+.sc-roach{background:linear-gradient(180deg,#e0e7ff 0%,#c7d2fe 70%,#f1f5f9 70%,#e2e8f0 100%)}
+
+/* Pure CSS GPU animations */
+@keyframes bobFly{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-14px,0)}}
+@keyframes spinBlade{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.18)}}
+@keyframes cloudDrift{0%{transform:translate3d(380px,0,0)}100%{transform:translate3d(-140px,0,0)}}
+@keyframes dashAcross{0%{transform:translate3d(-110px,0,0)}100%{transform:translate3d(440px,0,0)}}
+@keyframes hopRun{0%,100%{transform:translate3d(0,0,0) rotate(-3deg)}50%{transform:translate3d(0,-10px,0) rotate(4deg)}}
+@keyframes boogie{0%,100%{transform:translate3d(-8px,0,0) rotate(-6deg)}50%{transform:translate3d(8px,-6px,0) rotate(6deg)}}
+@keyframes pupHop{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-12px,0)}}
+@keyframes dialSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+@keyframes dialPulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes zigRun{0%{transform:translate3d(-70px,0,0)}50%{transform:translate3d(180px,-8px,0)}100%{transform:translate3d(430px,0,0)}}
+@keyframes catJump{0%,100%{transform:translate3d(0,0,0)}40%{transform:translate3d(0,-18px,0)}60%{transform:translate3d(0,-12px,0)}}
+
+.anim-bob{animation:bobFly 2.6s ease-in-out infinite;will-change:transform}
+.anim-blade{transform-box:fill-box;transform-origin:center;animation:spinBlade .16s linear infinite}
+.anim-cloud1{animation:cloudDrift 11s linear infinite}
+.anim-cloud2{animation:cloudDrift 16s linear infinite;animation-delay:-7s}
+.anim-dash1{animation:dashAcross 3.6s linear infinite}
+.anim-dash2{animation:dashAcross 3.6s linear infinite;animation-delay:.48s}
+.anim-hop{transform-box:fill-box;transform-origin:center;animation:hopRun .36s ease-in-out infinite}
+.anim-boogie{transform-box:fill-box;transform-origin:bottom center;animation:boogie .85s ease-in-out infinite}
+.anim-pup{animation:pupHop .7s ease-in-out infinite}
+.anim-spin{transform-box:fill-box;transform-origin:center;animation:dialSpin 9s linear infinite}
+.anim-pulse{transform-box:fill-box;transform-origin:center;animation:dialPulse 1.8s ease-in-out infinite}
+.anim-zig1{animation:zigRun 3.1s linear infinite}
+.anim-zig2{animation:zigRun 3.1s linear infinite;animation-delay:.35s}
+.anim-zig3{animation:zigRun 3.1s linear infinite;animation-delay:.7s}
+.anim-catj{animation:catJump 1.6s ease-in-out infinite}
 
 /* ---------- compact stats ---------- */
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:7px;margin-bottom:12px}
@@ -106,75 +184,6 @@ button.ghost:hover{background:#f1f5f9}
 .stat.big span{color:#d5eadf;font-size:11.5px}
 .stat.big b{font-size:18px;margin-top:0}
 .stat.st{border-left-color:rgba(0,0,0,.18)}
-
-/* ---------- Creative Animated Attendance Pulse Card ---------- */
-.pulsecard{
-  position:relative;overflow:hidden;border-radius:14px;padding:16px;margin-bottom:12px;
-  background:linear-gradient(135deg,#f8fcf9 0%,#eef8f2 55%,#fefcf3 100%);
-  border:1px solid #d7ebe0;box-shadow:var(--shadow);
-}
-.orb{
-  position:absolute;border-radius:50%;pointer-events:none;opacity:.45;
-  animation:orbFloat 7s ease-in-out infinite;
-}
-.orb1{width:130px;height:130px;right:-28px;top:-34px;background:radial-gradient(circle,#a7f3d0 0%,transparent 70%)}
-.orb2{width:100px;height:100px;left:35%;bottom:-40px;background:radial-gradient(circle,#fde68a 0%,transparent 70%);animation-delay:-3.5s}
-@keyframes orbFloat{
-  0%,100%{transform:translate3d(0,0,0) scale(1)}
-  50%{transform:translate3d(-8px,6px,0) scale(1.08)}
-}
-.pulsehead{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.pulsehead h3{margin:0}
-.jpill{font-size:11px;font-weight:500;color:var(--g1);background:#ffffff;border:1px solid #bbf7d0;padding:3px 10px;border-radius:99px}
-.pulsebody{position:relative;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.ringbox{position:relative;width:84px;height:84px;flex:none;display:grid;place-items:center}
-.ringbox svg{width:84px;height:84px;transform:rotate(-90deg)}
-.ringtrack{fill:none;stroke:#dcece3;stroke-width:7}
-.ringprog{
-  fill:none;stroke:url(#ringGrad);stroke-width:7;stroke-linecap:round;
-  stroke-dasharray:213.63;stroke-dashoffset:213.63;
-  transition:stroke-dashoffset .55s cubic-bezier(.22,1,.36,1);
-}
-.ringtxt{position:absolute;text-align:center;line-height:1.1}
-.ringtxt b{display:block;font-size:16px;font-weight:700;color:var(--g1)}
-.ringtxt small{font-size:9.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-.pulseinfo{flex:1;min-width:200px}
-.statusrow{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--g1);margin-bottom:8px}
-.livepulse{
-  width:8px;height:8px;border-radius:50%;background:#16a34a;position:relative;flex:none;
-}
-.livepulse::after{
-  content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #22c55e;
-  animation:pingDot 1.8s cubic-bezier(0,0,.2,1) infinite;
-}
-@keyframes pingDot{
-  0%{transform:scale(.7);opacity:.9}
-  100%{transform:scale(1.9);opacity:0}
-}
-.shiftbar{height:6px;border-radius:99px;background:#dcece3;overflow:hidden;margin-bottom:10px;position:relative}
-.shiftfill{
-  height:100%;border-radius:99px;background:linear-gradient(90deg,var(--g2),var(--accent),var(--gold));
-  background-size:200% 100%;animation:shimmerBar 2.8s linear infinite;transition:width .5s ease;
-}
-@keyframes shimmerBar{
-  0%{background-position:100% 0}
-  100%{background-position:-100% 0}
-}
-.minigrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.mini{
-  background:rgba(255,255,255,.88);border:1px solid #e2eee7;border-radius:8px;padding:6px 8px;text-align:center;
-}
-.mini span{display:block;font-size:10px;color:var(--mute)}
-.mini b{display:block;font-size:13.5px;font-weight:600;margin-top:1px}
-
-.rlist{display:flex;flex-direction:column;gap:6px}
-.ritem{
-  display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid var(--line);
-  border-radius:8px;font-size:12.5px;cursor:pointer;background:#fff;
-}
-.ritem:hover{background:#f8fafc;border-color:#cbd5e1}
-.rleft{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.rtime{color:var(--mute);font-size:11.5px}
 
 /* ---------- Visual Attendance Calendar Tab ---------- */
 .caltop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -223,6 +232,8 @@ button.ghost:hover{background:#f1f5f9}
 .c-WeekOff .calst i{background:#8b5cf6}
 .c-Holiday{background:#dff5f3;border-top-color:#2dd4bf;color:#0f766e}
 .c-Holiday .calst i{background:#14b8a6}
+.c-Skip{background:#f1f5f9;border-top-color:#64748b;color:#475569}
+.c-Skip .calst i{background:#64748b}
 .c-NotMarked{background:#f8fafc;border-color:#e5e7eb;border-top-color:#cbd5e1;color:#64748b}
 .c-NotMarked .calst i{background:#94a3b8}
 .c-Upcoming,.c-NotJoined{background:#fafafa;border-color:#f1f5f9;border-top-color:#e2e8f0;color:#9ca3af}
@@ -262,6 +273,7 @@ tr.sun td{background:#fffbeb}
 .col-pl{color:#1d4ed8 !important;font-weight:700}
 .col-wo{color:#7c3aed !important;font-weight:700}
 .col-h{color:#0f766e !important;font-weight:700}
+.col-sk{color:#475569 !important;font-weight:700}
 .col-late{color:#ea580c !important;font-weight:700}
 .col-cut{color:#be123c !important;font-weight:700}
 .col-days{color:#1d4a37 !important;font-weight:700}
@@ -270,6 +282,7 @@ tr.sun td{background:#fffbeb}
 .s-Present{background:var(--Present);color:#14532d}.s-Absent{background:var(--Absent);color:#7f1d1d}
 .s-HalfDay{background:var(--HalfDay);color:#7a4b04}.s-PaidLeave{background:var(--PaidLeave);color:#1e3a8a}
 .s-WeekOff{background:var(--WeekOff);color:#4c1d95}.s-Holiday{background:var(--Holiday);color:#115e59}
+.s-Skip{background:var(--Skip);color:#334155}
 .s-NotMarked{border:1px dashed #9aa8a0;color:#7b8a82;background:transparent}
 .s-Upcoming,.s-NotJoined{color:#9ca3af;font-weight:400}
 .warn{background:#fff6dd;border:1px solid #f0d68a;color:#7a5a05;border-radius:9px;padding:8px 12px;margin-bottom:10px;font-size:12.5px}
@@ -289,7 +302,6 @@ tr.sun td{background:#fffbeb}
   .card{padding:12px 10px}
   .stats{grid-template-columns:repeat(3,1fr);gap:6px}
   .stat.big{grid-column:span 3}
-  .minigrid{grid-template-columns:repeat(2,1fr)}
   .calhead{gap:3px;margin-bottom:5px}
   .calhead span{font-size:10.5px}
   .calgrid{gap:3px}
@@ -304,8 +316,11 @@ tr.sun td{background:#fffbeb}
 </head>
 <body>
 <aside id="side">
-  <div class="brand"><img class="logo" src="icon.png" alt="My Attendance"><div><b>My Attendance</b><small>Attendance &amp; Income</small></div></div>
-  <button class="nav active" data-page="mark">Mark Attendance</button>
+  <div class="brand">
+    <span class="iconbox"><img class="logo" src="icon.png" alt="My Attendance"><span class="appbadge" id="bdgSide"></span></span>
+    <div><b>My Attendance</b><small>Attendance &amp; Income</small></div>
+  </div>
+  <button class="nav active" data-page="mark">Mark Attendance<span class="navbadge" id="bdgNav"></span></button>
   <button class="nav" data-page="cal">Attendance Calendar</button>
   <div class="sep">Company Reports</div>
   <div id="coNav"></div>
@@ -319,12 +334,15 @@ tr.sun td{background:#fffbeb}
 <div class="wrap">
   <div class="top">
     <button onclick="toggleSide()" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
-    <img src="icon.png" alt="" style="width:26px;height:26px;border-radius:6px;background:#fff">
+    <span class="iconbox"><img src="icon.png" alt="" style="width:28px;height:28px;border-radius:6px;background:#fff"><span class="appbadge" id="bdgTop"></span></span>
     <span>My Attendance</span>
     <span class="topdate"><i class="syncdot" id="syncDot1"></i><span id="topDatePill"></span></span>
   </div>
   <header class="hero">
-    <div class="herotitle"><img class="herologo" src="icon.png" alt=""><h1>My <span>Attendance</span></h1></div>
+    <div class="herotitle">
+      <span class="iconbox"><img class="herologo" src="icon.png" alt=""><span class="appbadge" id="bdgHero"></span></span>
+      <h1>My <span>Attendance</span></h1>
+    </div>
     <div class="datepill"><i class="syncdot" id="syncDot2"></i><span id="todayPill"></span></div>
   </header>
   <main id="main"><div class="loading">Loading...</div></main>
@@ -333,9 +351,15 @@ tr.sun td{background:#fffbeb}
 
 <script>
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyXt07Z7sINX8F7IyPtP6JWGa8GEckxFWAdE7MDqPPTWxovubPNRwVTjKU17k_Y_q79/exec';
-const STORE_KEY = 'my_att_cfg_v1';
+const STORE_KEY = 'my_att_cfg_v2';
+
+// Register minimal Service Worker for proper PWA install & app icon badge support
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
 
 let CFG = null, page = 'mark', curCo = null, selCo = null, selDate = null, calSelDate = null;
+let toonIdx = Math.floor(Math.random() * 5);
 let saveQueue = Promise.resolve();
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -410,6 +434,77 @@ function fmtDur(mins) {
   return pad2(h) + ':' + pad2(m) + ' Hrs';
 }
 
+/* ---------- App Icon Red Notification Badge ---------- */
+function getPendingCount() {
+  if (!CFG || !CFG.companies) return 0;
+  const ym = CFG.today.slice(0, 7);
+  const [y, m] = ym.split('-').map(Number);
+  const todayDay = +CFG.today.slice(8, 10);
+  let total = 0;
+  CFG.companies.forEach(co => {
+    const r = CFG.rules[co] || {};
+    const joinDs = r.joiningDate || '';
+    const coAtt = CFG.att[co] || {};
+    for (let d = 1; d <= todayDay; d++) {
+      const ds = y + '-' + pad2(m) + '-' + pad2(d);
+      if (joinDs && ds < joinDs) continue;
+      if (!coAtt[ds]) total++;
+    }
+  });
+  return total;
+}
+
+function drawFaviconBadge(count) {
+  const link = $('#favIcon');
+  if (!link) return;
+  if (!count) { link.href = 'icon.png'; return; }
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, 64, 64);
+    const label = count > 99 ? '99+' : String(count);
+    const r = label.length > 2 ? 19 : 16;
+    const cx = 64 - r - 1, cy = r + 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 2, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#ef4444';
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold ' + (label.length > 2 ? '13px' : '18px') + ' system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, cx, cy + 1);
+    link.href = c.toDataURL('image/png');
+  };
+  img.src = 'icon.png';
+}
+
+function updateAppBadge() {
+  const count = getPendingCount();
+  const txt = count > 99 ? '99+' : String(count);
+  ['bdgSide', 'bdgTop', 'bdgHero', 'bdgNav'].forEach(id => {
+    const el = $('#' + id);
+    if (!el) return;
+    el.textContent = txt;
+    el.classList.toggle('show', count > 0);
+  });
+  document.title = count > 0 ? `(${count}) My Attendance` : 'My Attendance';
+  drawFaviconBadge(count);
+  try {
+    if (count > 0 && typeof navigator.setAppBadge === 'function') {
+      navigator.setAppBadge(count).catch(() => {});
+    } else if (count === 0 && typeof navigator.clearAppBadge === 'function') {
+      navigator.clearAppBadge().catch(() => {});
+    }
+  } catch (e) {}
+}
+
 /* ---------- dd/mm/yyyy helpers ---------- */
 const dmy = s => s ? s.split('-').reverse().join('/') : '';
 
@@ -479,6 +574,8 @@ function applyCfg(data, keepSelection) {
   CFG = data;
   CFG.pt = CFG.pt || [];
   CFG.att = CFG.att || {};
+  CFG.statuses = CFG.statuses || ['Present', 'Absent', 'Half Day', 'Paid Leave', 'Week Off', 'Holiday', 'Skip'];
+  if (CFG.statuses.indexOf('Skip') < 0) CFG.statuses.push('Skip');
   if (!keepSelection || !selCo || CFG.companies.indexOf(selCo) < 0) {
     selCo = CFG.companies[0] || '';
   }
@@ -494,8 +591,10 @@ function applyCfg(data, keepSelection) {
     setNavActive(b.dataset.page, b.dataset.co || null);
     closeSide();
     page = b.dataset.page; curCo = b.dataset.co || null;
+    if (page === 'mark') toonIdx = Math.floor(Math.random() * 5);
     render();
   });
+  updateAppBadge();
 }
 
 async function syncServer(force) {
@@ -506,7 +605,7 @@ async function syncServer(force) {
     applyCfg(fresh, hadData);
     saveLocal();
     if (!hadData) render();
-    else if (page === 'mark') { renderAttForm(); renderAttExtra(); }
+    else if (page === 'mark') renderAttForm();
     else if (page === 'cal') drawCal();
     else render();
     if (force) toast('Synced with Google Sheet');
@@ -537,6 +636,224 @@ function render(){
   renderSummary();
 }
 
+/* ---------- 5 Lightweight Cartoon Scenes (Pure SVG + CSS) ---------- */
+const TOONS = [
+  {
+    name: 'Sky Copter Cat',
+    cls: 'sc-sky',
+    svg: `<svg viewBox="0 0 360 165" preserveAspectRatio="xMidYMid meet">
+      <g class="anim-cloud1" opacity=".88">
+        <ellipse cx="45" cy="40" rx="28" ry="13" fill="#fff"/>
+        <ellipse cx="64" cy="34" rx="20" ry="12" fill="#fff"/>
+        <ellipse cx="26" cy="42" rx="16" ry="9" fill="#fff"/>
+      </g>
+      <g class="anim-cloud2" opacity=".78">
+        <ellipse cx="75" cy="118" rx="34" ry="14" fill="#fff"/>
+        <ellipse cx="98" cy="112" rx="22" ry="12" fill="#fff"/>
+      </g>
+      <g class="anim-bob">
+        <!-- Bamboo copter -->
+        <rect x="177" y="29" width="6" height="16" rx="3" fill="#f59e0b"/>
+        <ellipse class="anim-blade" cx="180" cy="29" rx="30" ry="4.5" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/>
+        <!-- Round blue cat -->
+        <circle cx="180" cy="82" r="36" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/>
+        <ellipse cx="180" cy="90" rx="29" ry="26" fill="#ffffff"/>
+        <!-- Eyes -->
+        <ellipse cx="171" cy="70" rx="7" ry="9" fill="#fff" stroke="#1e293b" stroke-width="1.8"/>
+        <ellipse cx="189" cy="70" rx="7" ry="9" fill="#fff" stroke="#1e293b" stroke-width="1.8"/>
+        <circle cx="173" cy="71" r="2.8" fill="#0f172a"/>
+        <circle cx="187" cy="71" r="2.8" fill="#0f172a"/>
+        <!-- Red nose & smile -->
+        <circle cx="180" cy="81" r="5" fill="#ef4444"/>
+        <line x1="180" y1="86" x2="180" y2="100" stroke="#1e293b" stroke-width="1.8"/>
+        <path d="M164 96 Q180 109 196 96" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+        <!-- Whiskers -->
+        <line x1="154" y1="84" x2="167" y2="87" stroke="#334155" stroke-width="1.5"/>
+        <line x1="153" y1="91" x2="167" y2="91" stroke="#334155" stroke-width="1.5"/>
+        <line x1="193" y1="87" x2="206" y2="84" stroke="#334155" stroke-width="1.5"/>
+        <line x1="193" y1="91" x2="207" y2="91" stroke="#334155" stroke-width="1.5"/>
+        <!-- Collar & golden bell -->
+        <rect x="155" y="114" width="50" height="7" rx="3.5" fill="#dc2626"/>
+        <circle cx="180" cy="123" r="6.5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+        <line x1="175" y1="123" x2="185" y2="123" stroke="#a16207" stroke-width="1.5"/>
+        <!-- Body & hands -->
+        <ellipse cx="180" cy="138" rx="22" ry="15" fill="#2563eb"/>
+        <circle cx="152" cy="128" r="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.8"/>
+        <circle cx="208" cy="128" r="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.8"/>
+      </g>
+      <!-- Floating Dorayaki -->
+      <g class="anim-bob" style="animation-delay:-1.1s">
+        <ellipse cx="272" cy="86" rx="20" ry="11" fill="#b45309"/>
+        <ellipse cx="272" cy="81" rx="20" ry="10" fill="#d97706"/>
+        <ellipse cx="272" cy="83" rx="18" ry="3" fill="#451a03"/>
+      </g>
+    </svg>`
+  },
+  {
+    name: 'Cheese Chase',
+    cls: 'sc-chase',
+    svg: `<svg viewBox="0 0 360 165" preserveAspectRatio="xMidYMid meet">
+      <!-- Mouse hole -->
+      <path d="M295 112 Q295 76 318 76 Q341 76 341 112 Z" fill="#451a03"/>
+      <!-- Sprinting mouse with cheese -->
+      <g class="anim-dash1">
+        <g class="anim-hop">
+          <!-- Cheese wedge -->
+          <polygon points="72,82 96,92 72,98" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+          <circle cx="79" cy="91" r="2.2" fill="#ca8a04"/>
+          <!-- Mouse -->
+          <path d="M36 96 Q20 90 18 78" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="52" cy="96" rx="16" ry="12" fill="#b45309"/>
+          <circle cx="64" cy="90" r="10" fill="#b45309"/>
+          <circle cx="57" cy="79" r="7" fill="#b45309"/>
+          <circle cx="57" cy="79" r="4" fill="#fca5a5"/>
+          <circle cx="68" cy="88" r="2" fill="#0f172a"/>
+          <circle cx="74" cy="91" r="2.2" fill="#0f172a"/>
+        </g>
+      </g>
+      <!-- Chasing cat -->
+      <g class="anim-dash2">
+        <g class="anim-hop" style="animation-delay:-.18s">
+          <path d="M18 86 Q2 72 8 60" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="44" cy="94" rx="25" ry="17" fill="#64748b"/>
+          <ellipse cx="46" cy="98" rx="16" ry="10" fill="#e2e8f0"/>
+          <circle cx="66" cy="78" r="16" fill="#64748b"/>
+          <polygon points="55,66 58,50 67,64" fill="#64748b"/>
+          <polygon points="69,64 78,51 79,68" fill="#64748b"/>
+          <ellipse cx="70" cy="76" rx="4.5" ry="5.5" fill="#fde047"/>
+          <circle cx="72" cy="76" r="2.2" fill="#0f172a"/>
+          <ellipse cx="76" cy="83" rx="6" ry="4" fill="#ffffff"/>
+          <circle cx="80" cy="82" r="2.3" fill="#0f172a"/>
+        </g>
+      </g>
+    </svg>`
+  },
+  {
+    name: 'Boogie Kid & Pup',
+    cls: 'sc-dance',
+    svg: `<svg viewBox="0 0 360 165" preserveAspectRatio="xMidYMid meet">
+      <!-- Floating stars -->
+      <circle cx="70" cy="36" r="4" fill="#f97316" opacity=".6"/>
+      <circle cx="290" cy="40" r="5" fill="#ef4444" opacity=".55"/>
+      <circle cx="260" cy="24" r="3" fill="#eab308" opacity=".7"/>
+      <!-- Mischievous dancing kid -->
+      <g class="anim-boogie">
+        <!-- Head -->
+        <ellipse cx="145" cy="58" rx="22" ry="19" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>
+        <!-- Hair -->
+        <path d="M124 54 Q126 36 146 37 Q165 38 166 52 Q150 45 124 54 Z" fill="#1e293b"/>
+        <!-- Thick eyebrows -->
+        <rect x="131" y="49" width="11" height="4" rx="2" fill="#0f172a"/>
+        <rect x="148" y="49" width="11" height="4" rx="2" fill="#0f172a"/>
+        <!-- Eyes & big grin -->
+        <circle cx="137" cy="58" r="2.5" fill="#0f172a"/>
+        <circle cx="153" cy="58" r="2.5" fill="#0f172a"/>
+        <circle cx="130" cy="64" r="3.5" fill="#fb7185" opacity=".6"/>
+        <circle cx="160" cy="64" r="3.5" fill="#fb7185" opacity=".6"/>
+        <ellipse cx="145" cy="67" rx="5" ry="4" fill="#ef4444"/>
+        <!-- Red shirt & yellow shorts -->
+        <path d="M126 78 L164 78 L168 112 L122 112 Z" fill="#ef4444"/>
+        <rect x="125" y="110" width="40" height="17" rx="4" fill="#facc15"/>
+        <!-- Waving arms -->
+        <line x1="126" y1="84" x2="108" y2="70" stroke="#fed7aa" stroke-width="7" stroke-linecap="round"/>
+        <line x1="164" y1="84" x2="182" y2="70" stroke="#fed7aa" stroke-width="7" stroke-linecap="round"/>
+        <!-- Legs & shoes -->
+        <line x1="136" y1="127" x2="132" y2="144" stroke="#fed7aa" stroke-width="7" stroke-linecap="round"/>
+        <line x1="154" y1="127" x2="158" y2="144" stroke="#fed7aa" stroke-width="7" stroke-linecap="round"/>
+        <ellipse cx="130" cy="146" rx="9" ry="5" fill="#facc15"/>
+        <ellipse cx="160" cy="146" rx="9" ry="5" fill="#facc15"/>
+      </g>
+      <!-- Bouncy fluffy white pup -->
+      <g class="anim-pup">
+        <ellipse cx="236" cy="120" rx="22" ry="15" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+        <circle cx="222" cy="108" r="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+        <ellipse cx="211" cy="104" rx="5" ry="9" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+        <circle cx="220" cy="106" r="2.2" fill="#0f172a"/>
+        <circle cx="214" cy="110" r="2.5" fill="#0f172a"/>
+        <rect x="220" y="117" width="14" height="5" rx="2.5" fill="#38bdf8"/>
+        <circle cx="256" cy="114" r="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+      </g>
+    </svg>`
+  },
+  {
+    name: 'Hero Tech Dial',
+    cls: 'sc-hero',
+    svg: `<svg viewBox="0 0 360 165" preserveAspectRatio="xMidYMid meet">
+      <!-- Energy pulse rings -->
+      <circle class="anim-pulse" cx="180" cy="82" r="62" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="10 8"/>
+      <circle class="anim-pulse" style="animation-delay:-.9s" cx="180" cy="82" r="74" fill="none" stroke="#4ade80" stroke-width="1.2" opacity=".4"/>
+      <!-- Rotating outer bezel -->
+      <g class="anim-spin">
+        <circle cx="180" cy="82" r="50" fill="#1e293b" stroke="#64748b" stroke-width="5"/>
+        <circle cx="180" cy="34" r="5" fill="#4ade80"/>
+        <circle cx="180" cy="130" r="5" fill="#4ade80"/>
+        <circle cx="132" cy="82" r="5" fill="#4ade80"/>
+        <circle cx="228" cy="82" r="5" fill="#4ade80"/>
+      </g>
+      <!-- Glowing core hourglass -->
+      <circle cx="180" cy="82" r="38" fill="#0f172a" stroke="#22c55e" stroke-width="3"/>
+      <polygon class="anim-pulse" points="154,54 206,54 180,82 206,110 154,110 180,82" fill="#4ade80" stroke="#bbf7d0" stroke-width="2" stroke-linejoin="round"/>
+      <!-- Side glow dots -->
+      <circle cx="76" cy="52" r="3.5" fill="#4ade80" opacity=".65"/>
+      <circle cx="284" cy="112" r="4" fill="#4ade80" opacity=".65"/>
+      <circle cx="96" cy="122" r="2.5" fill="#86efac" opacity=".5"/>
+      <circle cx="268" cy="48" r="2.5" fill="#86efac" opacity=".5"/>
+    </svg>`
+  },
+  {
+    name: 'Blue Cat & Roaches',
+    cls: 'sc-roach',
+    svg: `<svg viewBox="0 0 360 165" preserveAspectRatio="xMidYMid meet">
+      <!-- Surprised plump blue cat -->
+      <g class="anim-catj">
+        <ellipse cx="96" cy="112" rx="34" ry="26" fill="#38bdf8" stroke="#0369a1" stroke-width="2.2"/>
+        <ellipse cx="96" cy="118" rx="22" ry="18" fill="#e0f2fe"/>
+        <circle cx="96" cy="72" r="24" fill="#38bdf8" stroke="#0369a1" stroke-width="2.2"/>
+        <polygon points="75,58 76,38 90,52" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+        <polygon points="102,52 116,38 117,58" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+        <ellipse cx="89" cy="68" rx="6" ry="8" fill="#fef08a" stroke="#0f172a" stroke-width="1.5"/>
+        <ellipse cx="103" cy="68" rx="6" ry="8" fill="#fef08a" stroke="#0f172a" stroke-width="1.5"/>
+        <circle cx="91" cy="68" r="2.4" fill="#0f172a"/>
+        <circle cx="105" cy="68" r="2.4" fill="#0f172a"/>
+        <!-- Big red nose -->
+        <ellipse cx="96" cy="80" rx="11" ry="8" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+      </g>
+      <!-- 3 cheeky zooming roaches -->
+      <g class="anim-zig1">
+        <ellipse cx="32" cy="118" rx="12" ry="7" fill="#a855f7"/>
+        <circle cx="44" cy="116" r="5" fill="#ec4899"/>
+        <path d="M46 112 Q54 102 58 106" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+      </g>
+      <g class="anim-zig2">
+        <ellipse cx="32" cy="134" rx="11" ry="6.5" fill="#22c55e"/>
+        <circle cx="43" cy="132" r="4.5" fill="#f97316"/>
+        <path d="M45 128 Q53 118 57 122" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+      </g>
+      <g class="anim-zig3">
+        <ellipse cx="32" cy="102" rx="10" ry="6" fill="#0ea5e9"/>
+        <circle cx="42" cy="100" r="4.5" fill="#eab308"/>
+        <path d="M44 96 Q52 86 56 90" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+      </g>
+    </svg>`
+  }
+];
+
+function renderToonBox() {
+  const t = TOONS[toonIdx % TOONS.length];
+  $('#attExtra').innerHTML = `
+  <div class="tooncard ${t.cls}">
+    <div class="toonhead">
+      <span class="toonpill">${esc(t.name)}</span>
+      <button class="toonbtn" id="nextToonBtn">Next Cartoon ↻</button>
+    </div>
+    <div class="toonstage">${t.svg}</div>
+  </div>`;
+  $('#nextToonBtn').onclick = () => {
+    toonIdx = (toonIdx + 1) % TOONS.length;
+    renderToonBox();
+  };
+}
+
 /* ---------- Client-Side Rules & Report Engine ---------- */
 function holNameClient(co, ds){
   for (const h of (CFG.holidays || [])) {
@@ -557,7 +874,7 @@ function applyRulesClient(r, status, checkInStr, checkOutStr, offDay) {
     late: false,
     remark: ''
   };
-  if (offDay || status !== 'Present' || !r) return res;
+  if (status === 'Skip' || offDay || status !== 'Present' || !r) return res;
   if (r.halfIn != null && inMin != null && inMin > r.halfIn) {
     res.status = 'Half Day';
     res.remark = 'Auto Half Day: check-in ' + minStr(inMin) + ' after ' + minStr(r.halfIn);
@@ -605,7 +922,7 @@ function calcReportClient(co, ym, includeDays) {
       status = 'Not Joined';
       remark = 'Before joining date';
     } else {
-      if (!offDay && ds <= today && shiftDur > 0) expectedMins += shiftDur;
+      if (!offDay && ds <= today && shiftDur > 0 && !(e && e.status === 'Skip')) expectedMins += shiftDur;
       if (e && cnt.hasOwnProperty(e.status)) {
         status = e.status;
         inS = e.checkIn || ''; outS = e.checkOut || ''; remark = e.remark || '';
@@ -627,7 +944,7 @@ function calcReportClient(co, ym, includeDays) {
           cnt[status]++;
           isLate = status === 'Present' && !!e.late;
           if (isLate) late++;
-          pay = status === 'Absent' ? 0 : status === 'Half Day' ? rate * frac : rate;
+          pay = (status === 'Absent' || status === 'Skip') ? 0 : status === 'Half Day' ? rate * frac : rate;
         }
       } else if (ds <= today) {
         status = 'Not Marked'; unmarked++;
@@ -834,7 +1151,7 @@ function updateCalDetails(r) {
         </div>
       </div>
       <div class="hrpill">
-        <span>Present: ${r.counts['Present']}d · Half: ${r.counts['Half Day']}d · Off/Hol: ${(r.counts['Week Off'] || 0) + (r.counts['Holiday'] || 0)}d</span>
+        <span>Present: ${r.counts['Present']}d · Half: ${r.counts['Half Day']}d · Skip: ${r.counts['Skip'] || 0}d</span>
         <span>OT: ${r.otDays}d</span>
       </div>
     </div>`;
@@ -873,14 +1190,13 @@ function renderMark(){
   </div>
   <div id="attExtra"></div>`;
   $('#refBtn').onclick = () => syncServer(true);
-  $('#attCo').onchange = () => { selCo = $('#attCo').value; renderAttForm(); renderAttExtra(); };
+  $('#attCo').onchange = () => { selCo = $('#attCo').value; renderAttForm(); };
   bindDateField('attDate', 'attDatePick', iso => {
     selDate = iso;
     renderAttForm();
-    renderAttExtra();
   }, CFG.today);
   renderAttForm();
-  renderAttExtra();
+  renderToonBox();
 }
 
 function renderAttForm(){
@@ -921,7 +1237,10 @@ function renderAttForm(){
       </div>
     </div>
     <div class="pv" id="attPv"></div>
-    <div style="margin-top:14px"><button class="primary" id="saveBtn">Save Attendance</button></div>`;
+    <div class="btnrow">
+      <button class="primary" id="saveBtn">Save Attendance</button>
+      <button class="skipbtn" id="quickSkipBtn">Skip Day</button>
+    </div>`;
   $('#attSt').onchange = () => {
     if ($('#attSt').value === 'Present') {
       const rule = CFG.rules[$('#attCo').value] || {};
@@ -932,131 +1251,9 @@ function renderAttForm(){
   };
   $('#attCi').oninput = updatePreview;
   $('#attCoTime').oninput = updatePreview;
-  $('#saveBtn').onclick = save;
+  $('#saveBtn').onclick = () => save(null);
+  $('#quickSkipBtn').onclick = () => save('Skip');
   updatePreview();
-}
-
-function renderAttExtra(){
-  const co = $('#attCo').value;
-  const ds = selDate || CFG.today;
-  const ym = ds.slice(0, 7);
-  const r = CFG.rules[co] || {};
-  const coAtt = CFG.att[co] || {};
-  const [y, m] = ym.split('-').map(Number);
-  const dim = new Date(y, m, 0).getDate();
-  const working = r.working || [true,true,true,true,true,true,true];
-  const joinDs = r.joiningDate || '';
-
-  let p = 0, hd = 0, lv = 0, ab = 0, activeDays = 0;
-  for (let d = 1; d <= dim; d++) {
-    const cur = ym + '-' + pad2(d);
-    if (joinDs && cur < joinDs) continue;
-    if (cur <= CFG.today) activeDays++;
-    const dow = new Date(y, m - 1, d, 12).getDay();
-    const hname = holNameClient(co, cur);
-    const offDay = !working[dow] || !!hname;
-    const e = coAtt[cur];
-    if (e) {
-      if (offDay && (e.status === 'Present' || e.status === 'Half Day')) lv++;
-      else if (e.status === 'Present') p++;
-      else if (e.status === 'Half Day') hd++;
-      else if (e.status === 'Absent') ab++;
-      else lv++;
-    }
-  }
-
-  const scorePct = activeDays > 0 ? Math.min(100, Math.round(((p + lv + hd * 0.5) / activeDays) * 100)) : 100;
-  const circ = 213.63;
-  const targetOffset = (circ * (1 - scorePct / 100)).toFixed(2);
-  const monthLabel = new Date(y, m - 1, 1).toLocaleDateString('en-IN', {month: 'long', year: 'numeric'});
-
-  const selDow = new Date(ds + 'T12:00:00').getDay();
-  const selHol = holNameClient(co, ds);
-  const isOff = !working[selDow] || !!selHol;
-  let shiftLabel = isOff ? (selHol ? 'Holiday · ' + selHol : 'Weekly Off') : 'Working Day';
-  let shiftPct = isOff ? 100 : scorePct;
-  if (!isOff && r.start != null && r.end != null && r.end > r.start) {
-    shiftLabel = 'Shift ' + minStr(r.start) + ' – ' + minStr(r.end);
-    if (ds === CFG.today) {
-      const now = new Date();
-      const nowMin = now.getHours() * 60 + now.getMinutes();
-      shiftPct = Math.max(8, Math.min(100, Math.round(((nowMin - r.start) / (r.end - r.start)) * 100)));
-    } else {
-      shiftPct = 100;
-    }
-  }
-
-  const recent = Object.keys(coAtt).sort().reverse().slice(0, 5);
-  const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-
-  $('#attExtra').innerHTML = `
-  <div class="pulsecard">
-    <div class="orb orb1"></div>
-    <div class="orb orb2"></div>
-    <div class="pulsehead">
-      <h3>${esc(monthLabel)} · ${esc(co)}</h3>
-      ${joinDs ? `<span class="jpill">Joined: ${dmy(joinDs)}</span>` : ''}
-    </div>
-    <div class="pulsebody">
-      <div class="ringbox">
-        <svg viewBox="0 0 84 84">
-          <defs>
-            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#2f7a57"/>
-              <stop offset="100%" stop-color="#e3b43c"/>
-            </linearGradient>
-          </defs>
-          <circle class="ringtrack" cx="42" cy="42" r="34"></circle>
-          <circle class="ringprog" id="attRing" cx="42" cy="42" r="34"></circle>
-        </svg>
-        <div class="ringtxt"><b>${scorePct}%</b><small>Score</small></div>
-      </div>
-      <div class="pulseinfo">
-        <div class="statusrow"><span class="livepulse"></span><span>${esc(shiftLabel)}</span></div>
-        <div class="shiftbar"><div class="shiftfill" id="shiftBarFill" style="width:${shiftPct}%"></div></div>
-        <div class="minigrid">
-          <div class="mini"><span>Present</span><b>${p}</b></div>
-          <div class="mini"><span>Half Day</span><b>${hd}</b></div>
-          <div class="mini"><span>Off / Leave</span><b>${lv}</b></div>
-          <div class="mini"><span>Absent</span><b>${ab}</b></div>
-        </div>
-      </div>
-    </div>
-  </div>
-  ${recent.length ? `
-  <div class="card">
-    <h3>Recent Entries · ${esc(co)}</h3>
-    <div class="rlist">
-      ${recent.map(dtStr => {
-        const e = coAtt[dtStr];
-        const dw = dayNames[new Date(dtStr + 'T12:00:00').getDay()];
-        return `<div class="ritem" data-dt="${dtStr}">
-          <div class="rleft">
-            <b>${dmy(dtStr)}</b>
-            <span class="rtime">${dw}</span>
-            <span class="badge ${cls(e.status)}">${esc(e.status)}</span>
-            ${e.late ? '<span class="badge s-HalfDay">Late</span>' : ''}
-          </div>
-          <div class="rtime">${e.checkIn ? esc(e.checkIn) : ''}${e.checkOut ? ' – ' + esc(e.checkOut) : ''}</div>
-        </div>`;
-      }).join('')}
-    </div>
-  </div>` : ''}`;
-
-  requestAnimationFrame(() => {
-    const ring = $('#attRing');
-    if (ring) ring.style.strokeDashoffset = targetOffset;
-  });
-
-  document.querySelectorAll('#attExtra .ritem').forEach(el => {
-    el.onclick = () => {
-      selDate = el.dataset.dt;
-      $('#attDate').value = dmy(selDate);
-      $('#attDatePick').value = selDate;
-      renderAttForm();
-      renderAttExtra();
-    };
-  });
 }
 
 function updatePreview(){
@@ -1079,12 +1276,12 @@ function updatePreview(){
   p.className = 'pv ' + kind;
 }
 
-function save(){
+function save(forcedStatus){
   const company = $('#attCo').value;
   const date = dmyToIso($('#attDate').value);
-  const status = $('#attSt').value;
-  const checkIn = $('#attCi').value;
-  const checkOut = $('#attCoTime').value;
+  const status = forcedStatus || $('#attSt').value;
+  const checkIn = status === 'Present' ? $('#attCi').value : '';
+  const checkOut = status === 'Present' ? $('#attCoTime').value : '';
   const remark = $('#attRm').value.trim();
 
   if (!date) return toast('Please enter a valid date (dd/mm/yyyy).');
@@ -1108,7 +1305,7 @@ function save(){
     remark: combinedRemark
   };
 
-  let msg = 'Saved';
+  let msg = status === 'Skip' ? 'Day Skipped' : 'Saved';
   if (opt.status !== status) msg = 'Saved as ' + opt.status;
   else if (opt.late) msg = 'Saved (Late)';
   else if (offDay && (status === 'Present' || status === 'Half Day') && (!hname || r.holidayOT !== false)) msg = 'Saved (Overtime)';
@@ -1116,9 +1313,9 @@ function save(){
   CFG.att[company] = CFG.att[company] || {};
   CFG.att[company][date] = optimisticEntry;
   saveLocal();
+  updateAppBadge();
   toast(msg);
   renderAttForm();
-  renderAttExtra();
 
   setSyncing(true);
   saveQueue = saveQueue.then(() =>
@@ -1127,13 +1324,15 @@ function save(){
         if (res && res.entry) {
           CFG.att[company][date] = res.entry;
           saveLocal();
+          updateAppBadge();
         }
       })
       .catch(err => {
         delete CFG.att[company][date];
         saveLocal();
+        updateAppBadge();
         toast('Save failed: ' + (err.message || err), 5000);
-        if (page === 'mark') { renderAttForm(); renderAttExtra(); }
+        if (page === 'mark') renderAttForm();
       })
       .finally(() => setSyncing(false))
   );
@@ -1166,7 +1365,7 @@ function drawReport(){
     ${r.joiningDate ? `<div class="stat"><span>Joining Date</span><b>${dmy(r.joiningDate)}</b></div>` : ''}
   </div>
   <div class="stats">
-    ${['Present','Absent','Half Day','Paid Leave','Week Off','Holiday'].map(s => `<div class="stat st" style="background:var(--${s.replace(/\s/g,'')})"><span>${s}</span><b>${c[s]}</b></div>`).join('')}
+    ${['Present','Absent','Half Day','Paid Leave','Week Off','Holiday','Skip'].map(s => `<div class="stat st" style="background:var(--${s.replace(/\s/g,'')})"><span>${s}</span><b>${c[s] || 0}</b></div>`).join('')}
     <div class="stat st"><span>Not Marked</span><b>${r.unmarked}</b></div>
   </div>
   <div class="card"><h3>Late Tracker</h3>
@@ -1296,6 +1495,7 @@ function drawSummary(){
     <th class="r col-pl">PL</th>
     <th class="r col-wo">WO</th>
     <th class="r col-h">H</th>
+    <th class="r col-sk">SK</th>
     <th class="r col-late">Late</th>
     <th class="r col-cut">Cut</th>
     <th class="r col-days">Days</th>
@@ -1310,13 +1510,14 @@ function drawSummary(){
     <td class="r col-pl">${x.counts['Paid Leave']}</td>
     <td class="r col-wo">${x.counts['Week Off']}</td>
     <td class="r col-h">${x.counts['Holiday']}</td>
+    <td class="r col-sk">${x.counts['Skip'] || 0}</td>
     <td class="r col-late">${x.lateCount}</td>
     <td class="r col-cut">${x.penaltyDays}</td>
     <td class="r col-days">${x.payableDays}</td>
     <td class="r"><b>${money(x.amount)}</b></td>
   </tr>`).join('')}
-  <tr><td><b>Part-Time</b><br><small>${pt.count} ${pt.count === 1 ? 'entry' : 'entries'}</small></td><td colspan="10"></td><td class="r"><b>${money(pt.total)}</b></td></tr>
-  <tr><td><b>Total Income</b></td><td colspan="10"></td><td class="r"><b>${money(totalIncome)}</b></td></tr>
+  <tr><td><b>Part-Time</b><br><small>${pt.count} ${pt.count === 1 ? 'entry' : 'entries'}</small></td><td colspan="11"></td><td class="r"><b>${money(pt.total)}</b></td></tr>
+  <tr><td><b>Total Income</b></td><td colspan="11"></td><td class="r"><b>${money(totalIncome)}</b></td></tr>
   </tbody></table></div>`;
 }
 
