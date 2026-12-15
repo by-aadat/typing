@@ -116,7 +116,7 @@ button.ghost{
 button.ghost:hover{background:#f1f5f9}
 .locked{padding:11px 13px;border-radius:9px;font-size:13.5px;margin-top:10px}
 
-/* ---------- Classic Cartoon Animation Stage (Pure CSS/SVG, 60fps, Zero Lag) ---------- */
+/* ---------- Classic Cartoon Animation Stage ---------- */
 .tooncard{
   position:relative;overflow:hidden;border-radius:16px;border:1px solid var(--line);
   box-shadow:var(--shadow);margin-bottom:12px;min-height:195px;
@@ -139,14 +139,12 @@ button.ghost:hover{background:#f1f5f9}
 .toonstage{position:relative;width:100%;height:165px;overflow:hidden}
 .toonstage svg{width:100%;height:100%;display:block}
 
-/* Scene themes */
 .sc-sky{background:linear-gradient(180deg,#7dd3fc 0%,#bae6fd 65%,#e0f2fe 100%)}
 .sc-chase{background:linear-gradient(180deg,#fef3c7 0%,#fde68a 68%,#d97706 68%,#b45309 100%)}
 .sc-dance{background:linear-gradient(180deg,#ffedd5 0%,#fed7aa 70%,#86efac 70%,#4ade80 100%)}
 .sc-hero{background:radial-gradient(circle at 50% 50%,#064e3b 0%,#022c22 70%,#011a14 100%)}
 .sc-roach{background:linear-gradient(180deg,#e0e7ff 0%,#c7d2fe 70%,#f1f5f9 70%,#e2e8f0 100%)}
 
-/* Pure CSS GPU animations */
 @keyframes bobFly{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-14px,0)}}
 @keyframes spinBlade{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.18)}}
 @keyframes cloudDrift{0%{transform:translate3d(380px,0,0)}100%{transform:translate3d(-140px,0,0)}}
@@ -186,21 +184,10 @@ button.ghost:hover{background:#f1f5f9}
 .stat.st{border-left-color:rgba(0,0,0,.18)}
 
 /* ---------- Visual Attendance Calendar Tab ---------- */
-.caltop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.caltop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .calfilters{display:flex;gap:10px;flex-wrap:wrap;flex:1;min-width:220px}
 .calfilters > div{flex:1;min-width:130px;max-width:210px}
 .calpillwrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.timepill{
-  display:inline-flex;align-items:center;gap:10px;padding:7px 15px 7px 8px;border-radius:99px;
-  background:linear-gradient(135deg,#d9f99d 0%,#6ee7b7 52%,#34d399 100%);
-  box-shadow:0 5px 15px rgba(52,211,153,.24);color:#064e3b;
-}
-.timepill .tpicon{
-  width:34px;height:34px;border-radius:50%;background:#ffffff;display:grid;place-items:center;
-  color:#dc2626;box-shadow:0 2px 6px rgba(0,0,0,.08);flex:none;
-}
-.timepill b{display:block;font-size:13px;line-height:1.2}
-.timepill small{display:block;font-size:10.5px;font-weight:600;opacity:.88;margin-top:1px}
 
 .calhead{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:8px;text-align:center}
 .calhead span{font-size:12px;font-weight:600;color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -353,7 +340,6 @@ tr.sun td{background:#fffbeb}
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyXt07Z7sINX8F7IyPtP6JWGa8GEckxFWAdE7MDqPPTWxovubPNRwVTjKU17k_Y_q79/exec';
 const STORE_KEY = 'my_att_cfg_v2';
 
-// Register minimal Service Worker for proper PWA install & app icon badge support
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
@@ -636,7 +622,7 @@ function render(){
   renderSummary();
 }
 
-/* ---------- 5 Lightweight Cartoon Scenes (Pure SVG + CSS) ---------- */
+/* ---------- 5 Lightweight Cartoon Scenes ---------- */
 const TOONS = [
   {
     name: 'Sky Copter Cat',
@@ -652,36 +638,28 @@ const TOONS = [
         <ellipse cx="98" cy="112" rx="22" ry="12" fill="#fff"/>
       </g>
       <g class="anim-bob">
-        <!-- Bamboo copter -->
         <rect x="177" y="29" width="6" height="16" rx="3" fill="#f59e0b"/>
         <ellipse class="anim-blade" cx="180" cy="29" rx="30" ry="4.5" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/>
-        <!-- Round blue cat -->
         <circle cx="180" cy="82" r="36" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/>
         <ellipse cx="180" cy="90" rx="29" ry="26" fill="#ffffff"/>
-        <!-- Eyes -->
         <ellipse cx="171" cy="70" rx="7" ry="9" fill="#fff" stroke="#1e293b" stroke-width="1.8"/>
         <ellipse cx="189" cy="70" rx="7" ry="9" fill="#fff" stroke="#1e293b" stroke-width="1.8"/>
         <circle cx="173" cy="71" r="2.8" fill="#0f172a"/>
         <circle cx="187" cy="71" r="2.8" fill="#0f172a"/>
-        <!-- Red nose & smile -->
         <circle cx="180" cy="81" r="5" fill="#ef4444"/>
         <line x1="180" y1="86" x2="180" y2="100" stroke="#1e293b" stroke-width="1.8"/>
         <path d="M164 96 Q180 109 196 96" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
-        <!-- Whiskers -->
         <line x1="154" y1="84" x2="167" y2="87" stroke="#334155" stroke-width="1.5"/>
         <line x1="153" y1="91" x2="167" y2="91" stroke="#334155" stroke-width="1.5"/>
         <line x1="193" y1="87" x2="206" y2="84" stroke="#334155" stroke-width="1.5"/>
         <line x1="193" y1="91" x2="207" y2="91" stroke="#334155" stroke-width="1.5"/>
-        <!-- Collar & golden bell -->
         <rect x="155" y="114" width="50" height="7" rx="3.5" fill="#dc2626"/>
         <circle cx="180" cy="123" r="6.5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
         <line x1="175" y1="123" x2="185" y2="123" stroke="#a16207" stroke-width="1.5"/>
-        <!-- Body & hands -->
         <ellipse cx="180" cy="138" rx="22" ry="15" fill="#2563eb"/>
         <circle cx="152" cy="128" r="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.8"/>
         <circle cx="208" cy="128" r="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.8"/>
       </g>
-      <!-- Floating Dorayaki -->
       <g class="anim-bob" style="animation-delay:-1.1s">
         <ellipse cx="272" cy="86" rx="20" ry="11" fill="#b45309"/>
         <ellipse cx="272" cy="81" rx="20" ry="10" fill="#d97706"/>
@@ -693,15 +671,11 @@ const TOONS = [
     name: 'Cheese Chase',
     cls: 'sc-chase',
     svg: `<svg viewBox="0 0 360 165" preserveAspectRatio="xMidYMid meet">
-      <!-- Mouse hole -->
       <path d="M295 112 Q295 76 318 76 Q341 76 341 112 Z" fill="#451a03"/>
-      <!-- Sprinting mouse with cheese -->
       <g class="anim-dash1">
         <g class="anim-hop">
-          <!-- Cheese wedge -->
           <polygon points="72,82 96,92 72,98" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
           <circle cx="79" cy="91" r="2.2" fill="#ca8a04"/>
-          <!-- Mouse -->
           <path d="M36 96 Q20 90 18 78" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
           <ellipse cx="52" cy="96" rx="16" ry="12" fill="#b45309"/>
           <circle cx="64" cy="90" r="10" fill="#b45309"/>
@@ -711,7 +685,6 @@ const TOONS = [
           <circle cx="74" cy="91" r="2.2" fill="#0f172a"/>
         </g>
       </g>
-      <!-- Chasing cat -->
       <g class="anim-dash2">
         <g class="anim-hop" style="animation-delay:-.18s">
           <path d="M18 86 Q2 72 8 60" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
@@ -732,38 +705,28 @@ const TOONS = [
     name: 'Boogie Kid & Pup',
     cls: 'sc-dance',
     svg: `<svg viewBox="0 0 360 165" preserveAspectRatio="xMidYMid meet">
-      <!-- Floating stars -->
       <circle cx="70" cy="36" r="4" fill="#f97316" opacity=".6"/>
       <circle cx="290" cy="40" r="5" fill="#ef4444" opacity=".55"/>
       <circle cx="260" cy="24" r="3" fill="#eab308" opacity=".7"/>
-      <!-- Mischievous dancing kid -->
       <g class="anim-boogie">
-        <!-- Head -->
         <ellipse cx="145" cy="58" rx="22" ry="19" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>
-        <!-- Hair -->
         <path d="M124 54 Q126 36 146 37 Q165 38 166 52 Q150 45 124 54 Z" fill="#1e293b"/>
-        <!-- Thick eyebrows -->
         <rect x="131" y="49" width="11" height="4" rx="2" fill="#0f172a"/>
         <rect x="148" y="49" width="11" height="4" rx="2" fill="#0f172a"/>
-        <!-- Eyes & big grin -->
         <circle cx="137" cy="58" r="2.5" fill="#0f172a"/>
         <circle cx="153" cy="58" r="2.5" fill="#0f172a"/>
         <circle cx="130" cy="64" r="3.5" fill="#fb7185" opacity=".6"/>
         <circle cx="160" cy="64" r="3.5" fill="#fb7185" opacity=".6"/>
         <ellipse cx="145" cy="67" rx="5" ry="4" fill="#ef4444"/>
-        <!-- Red shirt & yellow shorts -->
         <path d="M126 78 L164 78 L168 112 L122 112 Z" fill="#ef4444"/>
         <rect x="125" y="110" width="40" height="17" rx="4" fill="#facc15"/>
-        <!-- Waving arms -->
         <line x1="126" y1="84" x2="108" y2="70" stroke="#fed7aa" stroke-width="7" stroke-linecap="round"/>
         <line x1="164" y1="84" x2="182" y2="70" stroke="#fed7aa" stroke-width="7" stroke-linecap="round"/>
-        <!-- Legs & shoes -->
         <line x1="136" y1="127" x2="132" y2="144" stroke="#fed7aa" stroke-width="7" stroke-linecap="round"/>
         <line x1="154" y1="127" x2="158" y2="144" stroke="#fed7aa" stroke-width="7" stroke-linecap="round"/>
         <ellipse cx="130" cy="146" rx="9" ry="5" fill="#facc15"/>
         <ellipse cx="160" cy="146" rx="9" ry="5" fill="#facc15"/>
       </g>
-      <!-- Bouncy fluffy white pup -->
       <g class="anim-pup">
         <ellipse cx="236" cy="120" rx="22" ry="15" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
         <circle cx="222" cy="108" r="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
@@ -779,10 +742,8 @@ const TOONS = [
     name: 'Hero Tech Dial',
     cls: 'sc-hero',
     svg: `<svg viewBox="0 0 360 165" preserveAspectRatio="xMidYMid meet">
-      <!-- Energy pulse rings -->
       <circle class="anim-pulse" cx="180" cy="82" r="62" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="10 8"/>
       <circle class="anim-pulse" style="animation-delay:-.9s" cx="180" cy="82" r="74" fill="none" stroke="#4ade80" stroke-width="1.2" opacity=".4"/>
-      <!-- Rotating outer bezel -->
       <g class="anim-spin">
         <circle cx="180" cy="82" r="50" fill="#1e293b" stroke="#64748b" stroke-width="5"/>
         <circle cx="180" cy="34" r="5" fill="#4ade80"/>
@@ -790,10 +751,8 @@ const TOONS = [
         <circle cx="132" cy="82" r="5" fill="#4ade80"/>
         <circle cx="228" cy="82" r="5" fill="#4ade80"/>
       </g>
-      <!-- Glowing core hourglass -->
       <circle cx="180" cy="82" r="38" fill="#0f172a" stroke="#22c55e" stroke-width="3"/>
       <polygon class="anim-pulse" points="154,54 206,54 180,82 206,110 154,110 180,82" fill="#4ade80" stroke="#bbf7d0" stroke-width="2" stroke-linejoin="round"/>
-      <!-- Side glow dots -->
       <circle cx="76" cy="52" r="3.5" fill="#4ade80" opacity=".65"/>
       <circle cx="284" cy="112" r="4" fill="#4ade80" opacity=".65"/>
       <circle cx="96" cy="122" r="2.5" fill="#86efac" opacity=".5"/>
@@ -804,7 +763,6 @@ const TOONS = [
     name: 'Blue Cat & Roaches',
     cls: 'sc-roach',
     svg: `<svg viewBox="0 0 360 165" preserveAspectRatio="xMidYMid meet">
-      <!-- Surprised plump blue cat -->
       <g class="anim-catj">
         <ellipse cx="96" cy="112" rx="34" ry="26" fill="#38bdf8" stroke="#0369a1" stroke-width="2.2"/>
         <ellipse cx="96" cy="118" rx="22" ry="18" fill="#e0f2fe"/>
@@ -815,10 +773,8 @@ const TOONS = [
         <ellipse cx="103" cy="68" rx="6" ry="8" fill="#fef08a" stroke="#0f172a" stroke-width="1.5"/>
         <circle cx="91" cy="68" r="2.4" fill="#0f172a"/>
         <circle cx="105" cy="68" r="2.4" fill="#0f172a"/>
-        <!-- Big red nose -->
         <ellipse cx="96" cy="80" rx="11" ry="8" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
       </g>
-      <!-- 3 cheeky zooming roaches -->
       <g class="anim-zig1">
         <ellipse cx="32" cy="118" rx="12" ry="7" fill="#a855f7"/>
         <circle cx="44" cy="116" r="5" fill="#ec4899"/>
@@ -1084,28 +1040,10 @@ function updateCalDetails(r) {
   const d = r.days.find(x => x.date === calSelDate) || r.days[0];
   if (!d) return;
 
-  let pillTitle = `${d.status} (${dmy(d.date)})`;
-  let pillSub = d.note || d.remark || d.day;
-  if (d.checkOut) {
-    pillTitle = 'Check-Out';
-    pillSub = d.checkOut + (d.checkIn ? ' (In ' + d.checkIn + ')' : '');
-  } else if (d.checkIn) {
-    pillTitle = 'Check-In';
-    pillSub = d.checkIn;
-  }
   const canMark = d.status === 'Not Marked' && d.date <= CFG.today;
-
-  $('#calTopPill').innerHTML = `
-    <div class="timepill">
-      <div class="tpicon">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/><path d="M10 2h4"/></svg>
-      </div>
-      <div>
-        <b>${esc(pillTitle)}</b>
-        <small>${esc(pillSub)}</small>
-      </div>
-    </div>
-    ${canMark ? `<button class="primary" id="jumpMarkBtn" style="padding:8px 14px;font-size:12.5px">Mark Now</button>` : ''}`;
+  $('#calTopPill').innerHTML = canMark
+    ? `<button class="primary" id="jumpMarkBtn" style="padding:8px 14px;font-size:12.5px">Mark ${dmy(d.date)}</button>`
+    : '';
 
   const plUsed = r.counts['Paid Leave'] || 0;
   const plText = r.plQuota != null
@@ -1215,25 +1153,32 @@ function renderAttForm(){
       </div>`;
     return;
   }
+
+  // Smart default status: Holiday -> Week Off -> Present (user can change freely)
+  const dow = new Date(ds + 'T12:00:00').getDay();
+  const holName = holNameClient(co, ds);
+  const isWeekOff = !!(r.working && r.working[dow] === false);
+  const defStatus = holName ? 'Holiday' : isWeekOff ? 'Week Off' : 'Present';
+
   const beforeJoin = r.joiningDate && ds && ds < r.joiningDate;
   $('#attForm').innerHTML = `
     ${beforeJoin ? `<div class="warn" style="margin-top:10px;margin-bottom:0">Selected date is before Joining Date (${dmy(r.joiningDate)}).</div>` : ''}
     <div class="grid2" style="margin-top:10px">
       <div>
         <label>Status</label>
-        <select id="attSt">${CFG.statuses.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select>
+        <select id="attSt">${CFG.statuses.map(s => `<option value="${esc(s)}"${s === defStatus ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
       </div>
       <div>
         <label>Check-In</label>
-        <input type="time" id="attCi" value="${minVal(r.start)}">
+        <input type="time" id="attCi" value="${defStatus === 'Present' ? minVal(r.start) : ''}">
       </div>
       <div>
         <label>Check-Out</label>
-        <input type="time" id="attCoTime" value="${minVal(r.end)}">
+        <input type="time" id="attCoTime" value="${defStatus === 'Present' ? minVal(r.end) : ''}">
       </div>
       <div>
         <label>Remark</label>
-        <input type="text" id="attRm" placeholder="Optional">
+        <input type="text" id="attRm" placeholder="Optional" value="${holName ? esc(holName) : ''}">
       </div>
     </div>
     <div class="pv" id="attPv"></div>
