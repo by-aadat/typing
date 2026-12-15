@@ -1,7 +1,9 @@
 {
+  "id": "./",
   "name": "My Attendance",
   "short_name": "My Attendance",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#1d4a37",
