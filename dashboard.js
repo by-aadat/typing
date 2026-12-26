@@ -17,6 +17,7 @@ async function pull() {
   r.list.forEach(x => { delete x.s; const y = m.get(x.id); if (!y || +x.t > +y.t) m.set(x.id, { ...x, st: x.t }); });
   localStorage.acc = JSON.stringify([...m.values()]);
   localStorage.accRev = r.rev;
+  applyPrivacy();
   if (r.cos && (localStorage.accCoPend || '{}') === '{}') localStorage.accCos = JSON.stringify(r.cos);
 }
 const live = () => {
@@ -100,6 +101,15 @@ drawSummary = function () {
   const end = `${ym}-${new Date(y, m, 0).getDate()}`;
   const x = month(ym), got = total(x.rows.map(r => r.got));
   $('#rep').insertAdjacentHTML('afterbegin', stats([['Actual Salary', x.salary], ['Received', got], ['Pending', x.salary - got], ['Actual Total Income', x.salary + x.pt]]));
+  $('#rep').insertAdjacentHTML('afterbegin', '<div class="card" style="display:flex;justify-content:space-between;align-items:center"><b>Show Amounts (paisa dikhayein)</b><button id="amt"></button></div>');
+  applyPrivacy();
+  $('#amt').onclick = () => {
+    const D = load().filter(v => v.id !== 'set~showmoney');
+    D.push({ id: 'set~showmoney', date: '', type: 'Ledger', dr: 'Show Amounts', cr: document.body.classList.contains('show') ? 'OFF' : 'ON', amt: '', note: 'app setting', del: '', t: Date.now() });
+    localStorage.acc = JSON.stringify(D);
+    applyPrivacy();
+    pull().then(() => toast('Saved to Sheet')).catch(e => toast('Phone mein saved, Sheet sync baaki: ' + e.message, 5000));
+  };
   if (CFG.today < end) return $('#rep').insertAdjacentHTML('beforeend', `<div class="card">Actual salary box ${dmy(end)} ko khulega.</div>`);
   $('#rep').insertAdjacentHTML('beforeend', month(ym).rows.map((x, i) => `<div class="card sal" data-i="${i}"><h3>Actual Salary: ${esc(x.co)}</h3><div class="grid2">
   <div><label>Salary Made (बनी)</label><input type="number" min="0" class="made" value="${x.made ?? x.r.amount}"></div>
