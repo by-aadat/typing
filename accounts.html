@@ -20,15 +20,18 @@ const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),tod
 const rs=n=>'₹'+(Math.round(n*100)/100||0).toLocaleString('en-IN');
 let D=[];try{D=JSON.parse(localStorage.acc||'[]')}catch(e){}
 let tab='Expense',from=today.slice(0,8)+'01',to=today,led='Cash';
-const ledgers=()=>{const l={...DEF};D.filter(x=>x.type==='Ledger').forEach(x=>l[x.dr]=x.cr);return l};
-const V=()=>D.filter(x=>x.type!=='Ledger'&&x.del!=='1').sort((a,b)=>a.date.localeCompare(b.date));
+const coOf=x=>x.id.includes('~')?x.id.split('~')[0]:'main',cur=()=>localStorage.accCo||'main';
+const cos=()=>JSON.parse(localStorage.accCos||'null')||[{id:'main',name:localStorage.accName||'My Accounts',type:'Personal',link:'Yes',del:'No'}];
+const active=()=>cos().filter(c=>c.del!=='Yes'),coPend=()=>JSON.parse(localStorage.accCoPend||'{}'),coName=()=>(cos().find(c=>c.id===cur())||{}).name||'My Accounts';
+const ledgers=()=>{const l={...DEF};D.filter(x=>x.type==='Ledger'&&coOf(x)===cur()).forEach(x=>l[x.dr]=x.cr);return l};
+const V=()=>D.filter(x=>x.type!=='Ledger'&&x.del!=='1'&&coOf(x)===cur()).sort((a,b)=>a.date.localeCompare(b.date));
 const inP=()=>V().filter(v=>v.date>=from&&v.date<=to);
 const save=()=>{try{localStorage.acc=JSON.stringify(D)}catch(e){alert('Phone storage full or blocked')}};
 let busy=false,again=false,healed=false;
 async function sync(){if(busy){again=true;return}busy=true;$('#st').textContent='syncing…';
 try{const send=D.filter(x=>String(x.t)!==String(x.st)).map(x=>({...x}));
-const r=await(await fetch(URL_,{method:'POST',body:JSON.stringify({action:'accSync',list:send,since:+localStorage.accRev||-1})})).json();
-if(!r.list)throw r.error||'no data';if(r.name&&r.name!==localStorage.accName){localStorage.accName=r.name;$('header b').textContent=r.name;if(tab==='Gateway')draw()}const m=new Map(D.map(x=>[x.id,x]));let changed=false;
+const sent=Object.values(coPend());const r=await(await fetch(URL_,{method:'POST',body:JSON.stringify({action:'accSync',list:send,since:+localStorage.accRev||-1,companies:sent})})).json();
+if(!r.list)throw r.error||'no data';if(!r.cos)throw 'naya accounts.gs deploy karein';coSync(sent,r.cos);const m=new Map(D.map(x=>[x.id,x]));let changed=false;
 send.forEach(x=>{m.get(x.id).st=x.t});
 r.list.forEach(x=>{const y=m.get(x.id);delete x.s;if(!y||+x.t>+y.t){m.set(x.id,{...x,st:x.t});changed=true}});
 D=[...m.values()];
@@ -39,7 +42,7 @@ if(changed&&!($('#a')&&$('#a').value))draw();
 busy=false;if(again){again=false;sync()}}
 addEventListener('online',()=>sync());
 
-function add(o){D.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,6),date:today,type:'',dr:'',cr:'',amt:'',note:'',del:'',t:Date.now(),...o});save();sync()}
+function add(o){D.push({id:(cur()==='main'?'':cur()+'~')+Date.now()+'-'+Math.random().toString(36).slice(2,6),date:today,type:'',dr:'',cr:'',amt:'',note:'',del:'',t:Date.now(),...o});save();sync()}
 const opts=(gs,sel)=>Object.entries(ledgers()).filter(([,g])=>!gs||gs.includes(g)).map(([n])=>`<option ${n===sel?'selected':''}>${esc(n)}</option>`).join('');
 const tbl=(h,rows)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||'<tr><td>No entries</td></tr>'}</table></div>`;
 function bal(list){const b={};list.forEach(v=>{b[v.dr]=(b[v.dr]||0)+ +v.amt;b[v.cr]=(b[v.cr]||0)- +v.amt});return b}
@@ -67,7 +70,7 @@ document.onclick=e=>{const b=e.target;
  if(b.dataset.del&&confirm('Delete this entry?')){Object.assign(D.find(x=>x.id===b.dataset.del),{del:'1',t:Date.now()});save();sync();draw()}
  if(b.id==='save'){const a=+$('#a').value,dr=$('#dr').value,cr=$('#cr').value;if(!(a>0)||dr===cr||!$('#d').value)return alert('Enter date, amount and two different ledgers');add({date:$('#d').value,type:$('#ty')?$('#ty').value:'Payment',dr,cr,amt:a,note:$('#n').value});draw()}
  if(b.id==='mk'){const n=$('#ln').value.trim();if(!n||ledgers()[n])return alert('Enter a new ledger name');add({type:'Ledger',dr:n,cr:$('#lg').value});draw()}
- if(b.id==='csv'){const csv=[...document.querySelectorAll('#m h2,#m tr')].map(r=>(r.cells?[...r.cells].map(c=>c.textContent):[r.textContent]).map(t=>'"'+t.replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=tab+'_'+from+'_to_'+to+'.csv';a.click()}};
+ if(b.id==='csv'){const csv=[...document.querySelectorAll('#m h2,#m tr')].map(r=>(r.cells?[...r.cells].map(c=>c.textContent):[r.textContent]).map(t=>'"'+t.replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=coName()+'_'+tab+'_'+from+'_to_'+to+'.csv';a.click()}};
 document.onchange=e=>{const i=e.target.id;if(i==='f')from=e.target.value;else if(i==='e')to=e.target.value;else if(i==='led')led=e.target.value;else return;draw()};
 draw();sync();
 </script><script>
@@ -202,7 +205,7 @@ body.pc::after{content:"Esc: Gateway   |   Enter: Next field   |   Ctrl+A: Accep
 <script>
 MENU.splice(0,MENU.length,['A','Accounts','Accounts Info','Masters'],['V','Voucher','Accounting Vouchers','Transactions'],['E','Expense','Expense Entry'],['C','Check','Check Mistakes','Audit'],['B','Statements','Balance Sheet','Reports'],['P','Statements','Profit & Loss A/c'],['D','Day Book','Day Book'],['L','Ledger','Ledger'],['R','Analysis','Reports: Analysis'],['H','Dashboard','DasHboard'],['N','Learn','LearN']);
 P.Gateway=()=>{const d=new Date(),y=d.getFullYear()-(d.getMonth()<3),all=bal(V().filter(v=>v.date<=today)),m=bal(V().filter(v=>v.date.slice(0,7)===today.slice(0,7)&&v.date<=today)),last=V().at(-1);
-return `<div class="split"><div>${tbl(['Current Period','Current Date'],[[`1-4-${y} to 31-3-${y+1}`,d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',year:'numeric'})]])}<h2>List of Selected Companies</h2>${tbl(['Name of Company','Date of Last Entry'],[[`<b>${esc(localStorage.accName||'My Accounts')}</b>`,last?last.date:'-']])}<h2>Summary</h2>${tbl(['Particulars','Amount'],[['Cash and Bank Balance',rs(sum(all,cb))],['This Month Expense',rs(sum(m,ex))],['This Month Income',rs(-sum(m,n=>grp(n)==='Income'))]])}</div>
+return `<div class="split"><div>${tbl(['Current Period','Current Date'],[[`1-4-${y} to 31-3-${y+1}`,d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',year:'numeric'})]])}<h2>List of Selected Companies</h2>${tbl(['Name of Company','Date of Last Entry'],[[`<b>${esc(coName())}</b>`,last?last.date:'-']])}<h2>Summary</h2>${tbl(['Particulars','Amount'],[['Cash and Bank Balance',rs(sum(all,cb))],['This Month Expense',rs(sum(m,ex))],['This Month Income',rs(-sum(m,n=>grp(n)==='Income'))]])}</div>
 <div class="gate"><h2>Gateway</h2>${MENU.map(([k,t,l,h])=>(h?`<h4>${h}</h4>`:'')+`<button data-tab="${t}">${l.replace(k,`<b>${k}</b>`)}</button>`).join('')}</div></div>`};
 P.Accounts=()=>{const b=bal(V()),l=Object.entries(ledgers());return '<h2>List of Accounts (Groups and Ledgers)</h2>'+tbl(['Group / Ledger','Closing Balance'],G.flatMap(g=>[[`<b>${g}</b>`,''],...l.filter(x=>x[1]===g).map(([n])=>['&emsp;&emsp;'+esc(n),rs(Math.abs(b[n]||0))+(b[n]<0?' Cr':' Dr')])]))+hint('नया ledger बनाने के लिए Voucher स्क्रीन में नीचे Create Ledger इस्तेमाल करें।')};
 const d4=draw;draw=()=>{d4();if(!pc)return;
@@ -237,4 +240,29 @@ body.pc #nav{background:#dbe9f6}body.pc #nav button{color:#12395f}body.pc #nav b
 delete P.Dashboard;MENU.splice(MENU.findIndex(x=>x[1]==='Dashboard'),1);MOB.splice(MOB.indexOf('Dashboard'),1);
 $('header b').textContent=localStorage.accName||'My Accounts';draw();
 </script>
+<style>.pco{display:none}@media print{.pco{display:block;font-weight:700}}</style>
+<script>
+let editCo=null;HK.Company='O';MOB.push('Company');MENU.push(['O','Company','COmpany: Select / Create / Alter','Company']);
+const keep=()=>$('#cn')?.value||$('#a')?.value;
+function coSync(sent,server){const p=coPend();sent.forEach(c=>{if(JSON.stringify(p[c.id])===JSON.stringify(c))delete p[c.id]});localStorage.accCoPend=JSON.stringify(p);
+const m=new Map(server.map(c=>[c.id,c]));Object.values(p).forEach(c=>m.set(c.id,c));const next=JSON.stringify([...m.values()]);
+if(next!==localStorage.accCos){localStorage.accCos=next;if(!keep())draw()}}
+function putCo(c){const l=cos(),i=l.findIndex(x=>x.id===c.id);if(i<0)l.push(c);else l[i]=c;localStorage.accCos=JSON.stringify(l);const p=coPend();p[c.id]=c;localStorage.accCoPend=JSON.stringify(p);editCo=null;sync();draw()}
+function figures(id){const old=localStorage.accCo;localStorage.accCo=id;const b=bal(V().filter(v=>v.date<=today)),m=bal(V().filter(v=>v.date.startsWith(today.slice(0,7))&&v.date<=today)),r=[sum(b,cb),sum(m,ex)];localStorage.accCo=old||'main';return r}
+P.Company=()=>{const list=active(),f=list.map(c=>figures(c.id)),t=i=>list.reduce((s,c,k)=>s+(c.link==='Yes'?f[k][i]:0),0),e=list.find(c=>c.id===editCo);
+const sel=(id,o,v)=>`<select id="${id}">${o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
+return '<h2>Companies</h2>'+tbl(['Company','Type','Calculation mein','Cash + Bank','This Month Expense',''],[...list.map((c,k)=>[(c.id===cur()?'✔ ':'')+esc(c.name),c.type,c.link,rs(f[k][0]),rs(f[k][1]),`<button data-sel="${c.id}">Select</button> <button data-alt="${c.id}">Alter</button>${c.id==='main'?'':` <button data-rm="${c.id}">Delete</button>`}`]),['<b>Total (linked)</b>','','',`<b>${rs(t(0))}</b>`,`<b>${rs(t(1))}</b>`,'']])
++`<h2>${e?'Alter':'Create'} Company</h2><div class="row"><input id="cn" placeholder="Company name" value="${e?esc(e.name):''}"> Type ${sel('ct',['Personal','Other'],e?e.type:'Other')} Calculation mein jodein ${sel('cl',['Yes','No'],e?e.link:'No')}<button class="go" id="csave">${e?'Update':'Create'}</button></div>`
++hint('<b>Yes:</b> is company ka kharcha aapke Dashboard aur Total (linked) mein judega.<br><b>No:</b> iska hisaab alag rahega. Business ya kisi aur ki books ke liye No rakhein.')};
+const d6=draw;draw=()=>{if(!active().some(c=>c.id===cur()))localStorage.accCo='main';d6();$('header b').textContent=coName();$('#m').insertAdjacentHTML('afterbegin',`<div class="pco">${esc(coName())}</div>`)};
+const c6=document.onclick;document.onclick=e=>{const b=e.target,d=b.dataset;
+if(d.sel){localStorage.accCo=d.sel;editId=null;tab=pc?'Gateway':'Expense';return draw()}
+if(d.alt){editCo=d.alt;return draw()}
+if(d.rm){const c=cos().find(x=>x.id===d.rm);if(prompt('Delete karne ke liye company ka naam likhein: '+c.name)===c.name)putCo({...c,del:'Yes'});return}
+if(b.id==='csave'){const n=$('#cn').value.trim();if(!n||active().some(c=>c.id!==editCo&&c.name.toLowerCase()===n.toLowerCase()))return alert('Naya, alag naam likhein');return putCo({id:editCo||'c'+Date.now(),name:n,type:$('#ct').value,link:$('#cl').value,del:'No'})}
+if(d.tab)editCo=null;c6(e)};
+document.addEventListener('keydown',e=>{if(e.key==='F3'){e.preventDefault();go('Company')}});
+draw();
+</script>
+<script src="privacy.js"></script>
 </body></html>
