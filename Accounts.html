@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Accounts</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;color:#1f2d27}header,main{max-width:900px;margin:auto;padding:12px}
+h2{color:#1d4a37;font-size:18px}a{color:#2f7a57}
+button,input,select{font:inherit;padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:inherit}
+button{cursor:pointer}button.on,button.go{background:#2f7a57;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.hint{background:#f0fdf4;border-radius:8px;padding:9px;font-size:14px;line-height:1.5}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #e5e7eb;padding:6px;text-align:left}
+.max{background:#fde9c9}@media print{header,.row,.hint{display:none}}
+</style></head><body>
+<header><a href="./">← Attendance</a> <b>My Accounts</b> <small id="st"></small><div class="row" id="nav"></div></header><main id="m"></main>
+<script>
+const URL_='https://script.google.com/macros/s/AKfycbyXt07Z7sINX8F7IyPtP6JWGa8GEckxFWAdE7MDqPPTWxovubPNRwVTjKU17k_Y_q79/exec';
+const G=['Asset','Liability','Capital','Income','Direct Expense','Indirect Expense'];
+const DEF={Cash:'Asset',Bank:'Asset','Salary Receivable':'Asset','Furniture & Gadgets':'Asset',Capital:'Capital','Loan':'Liability','Credit Card':'Liability','Salary Income':'Income','Part-Time Income':'Income','Travel to Work':'Direct Expense',Food:'Indirect Expense',Rent:'Indirect Expense','Mobile & Internet':'Indirect Expense',Shopping:'Indirect Expense',Medical:'Indirect Expense','Other Expense':'Indirect Expense'};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=iso(new Date());
+const rs=n=>'₹'+(Math.round(n*100)/100).toLocaleString('en-IN');
+let D=[];try{D=JSON.parse(localStorage.acc||'[]')}catch(e){}
+let tab='Expense',from=today.slice(0,8)+'01',to=today,led='Cash';
+const ledgers=()=>{const l={...DEF};D.filter(x=>x.type==='Ledger').forEach(x=>l[x.dr]=x.cr);return l};
+const V=()=>D.filter(x=>x.type!=='Ledger'&&x.del!=='1').sort((a,b)=>a.date.localeCompare(b.date));
+const inP=()=>V().filter(v=>v.date>=from&&v.date<=to);
+const save=()=>{try{localStorage.acc=JSON.stringify(D)}catch(e){alert('Phone storage full or blocked')}};
+async function sync(){$('#st').textContent='syncing…';try{
+ const r=await(await fetch(URL_,{method:'POST',body:JSON.stringify({action:'accSync',list:D})})).json();
+ if(!r.list)throw 0;const m={};[...r.list,...D].forEach(x=>{if(!m[x.id]||+x.t>+m[x.id].t)m[x.id]=x});D=Object.values(m);save();$('#st').textContent='✓ saved to Sheet';
+ }catch(e){$('#st').textContent='⚠ saved on this device only'}}
+function add(o){D.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,6),date:today,type:'',dr:'',cr:'',amt:'',note:'',del:'',t:Date.now(),...o});save();sync()}
+const opts=(gs,sel)=>Object.entries(ledgers()).filter(([,g])=>!gs||gs.includes(g)).map(([n])=>`<option ${n===sel?'selected':''}>${esc(n)}</option>`).join('');
+const tbl=(h,rows)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||'<tr><td>No entries</td></tr>'}</table></div>`;
+function bal(list){const b={};list.forEach(v=>{b[v.dr]=(b[v.dr]||0)+ +v.amt;b[v.cr]=(b[v.cr]||0)- +v.amt});return b}
+const period=()=>`<div class="row">From <input type="date" id="f" value="${from}"> To <input type="date" id="e" value="${to}"><button id="csv">Download Excel (CSV)</button><button onclick="print()">Print / PDF</button></div>`;
+const form=(dr,cr,types)=>`<div class="row"><input type="date" id="d" value="${today}">${types?`<select id="ty">${types.map(t=>`<option>${t}</option>`).join('')}</select>`:''}</div>
+<div class="row">${dr[0]} <select id="dr">${dr[1]}</select> ${cr[0]} <select id="cr">${cr[1]}</select></div>
+<div class="row"><input type="number" id="a" min="0.01" step="0.01" placeholder="Amount"><input id="n" placeholder="Narration / detail"><button class="go" id="save">Save</button></div>`;
+const hint=t=>`<p class="hint">${t}</p>`;
+const P={
+Expense:()=>'<h2>Add Expense</h2>'+hint('Bas kharcha, kahan se diya aur amount daalein. Debit/Credit app khud lagayega.<br>Example: ₹20 ki chai → Food, paid from Cash.')+form(['Spent on',opts(['Direct Expense','Indirect Expense'],'Food')],['Paid from',opts(['Asset','Liability'],'Cash')])+'<h2>Today</h2>'+tbl(['Expense','From','Amount'],V().filter(v=>v.date===today&&/Expense/.test(ledgers()[v.dr])).map(v=>[esc(v.dr),esc(v.cr),rs(v.amt)])),
+Voucher:()=>'<h2>Voucher Entry (Tally style)</h2>'+hint('<b>Rule:</b> Personal: aane wala Dr, jaane wala Cr. Nominal: kharcha Dr, income Cr. Real: jo aaya Dr, jo gaya Cr.<br><b>Salary bani:</b> Journal, Dr Salary Receivable, Cr Salary Income<br><b>Salary mili:</b> Receipt, Dr Bank, Cr Salary Receivable<br><b>ATM se nikala:</b> Contra, Dr Cash, Cr Bank<br><b>Loan liya:</b> Receipt, Dr Bank, Cr Loan<br><b>Shuru ka paisa (opening):</b> Journal, Dr Cash/Bank, Cr Capital')+form(['Debit (Dr)',opts()],['Credit (Cr)',opts()],['Journal','Payment','Receipt','Contra','Purchase','Sales','Debit Note','Credit Note'])+`<h2>Create Ledger</h2><div class="row"><input id="ln" placeholder="Ledger name"><select id="lg">${G.map(g=>`<option>${g}</option>`).join('')}</select><button id="mk">Create</button></div>`,
+'Day Book':()=>'<h2>Day Book</h2>'+period()+tbl(['Date','Type','Dr','Cr','Amount','Narration',''],inP().map(v=>[v.date,v.type,esc(v.dr),esc(v.cr),rs(v.amt),esc(v.note),`<button data-del="${v.id}">✕</button>`])),
+Ledger:()=>{let r=0;const open=bal(V().filter(v=>v.date<from))[led]||0;r=open;const side=n=>rs(Math.abs(n))+(n<0?' Cr':' Dr');return '<h2>Ledger</h2>'+period()+`<div class="row"><select id="led">${opts(null,led)}</select> Opening: ${side(open)}</div>`+tbl(['Date','Particulars','Debit','Credit','Balance'],inP().filter(v=>v.dr===led||v.cr===led).map(v=>{const d=v.dr===led;r+=d?+v.amt:-v.amt;return[v.date,esc(d?v.cr:v.dr),d?rs(v.amt):'',d?'':rs(v.amt),side(r)]}))},
+Analysis:()=>{const L=ledgers(),x=inP().filter(v=>/Expense/.test(L[v.dr]));const by=(title,key)=>{const m={};x.forEach(v=>m[key(v)]=(m[key(v)]||0)+ +v.amt);const top=Math.max(0,...Object.values(m));return `<h2>${title}</h2>`+tbl([title,'Spent'],Object.entries(m).sort().map(([k,a])=>[a===top?`<b class="max">${esc(k)} (highest)</b>`:esc(k),rs(a)]))};return '<h2>Expense Analysis</h2>'+period()+hint('Saal bhar dekhne ke liye From date 1 January kar dein.')+by('Day',v=>v.date)+by('Month',v=>v.date.slice(0,7))+by('Year',v=>v.date.slice(0,4))+by('Weekday',v=>new Date(v.date+'T12:00').toLocaleDateString('en-IN',{weekday:'long'}))+by('Category',v=>v.dr)},
+Statements:()=>{const L=ledgers(),all=bal(V().filter(v=>v.date<=to)),per=bal(inP());const pick=(b,g,s)=>Object.entries(b).filter(([n,a])=>L[n]===g&&a).map(([n,a])=>[esc(n),a*s]);const sum=r=>r.reduce((t,x)=>t+x[1],0);const sec=(title,r)=>`<h2>${title}: ${rs(sum(r))}</h2>`+tbl(['Ledger','Amount'],r.map(x=>[x[0],rs(x[1])]));
+const inc=pick(per,'Income',-1),de=pick(per,'Direct Expense',1),ie=pick(per,'Indirect Expense',1);
+const profit=-Object.entries(all).filter(([n])=>/Income|Expense/.test(L[n])).reduce((t,[,a])=>t+a,0);
+const as=pick(all,'Asset',1),li=pick(all,'Liability',-1),ca=[...pick(all,'Capital',-1),['Savings (Income − Expense)',profit]];
+const tb=Object.entries(all).filter(([,a])=>Math.abs(a)>.001);
+return period()+hint('Balance Sheet rule: Assets = Liabilities + Capital. P&L selected period ka hai; Balance Sheet aur Trial Balance "To" date tak ke.')+sec('Income',inc)+sec('Direct Expenses',de)+sec('Indirect Expenses',ie)+`<h2>Net Savings: ${rs(sum(inc)-sum(de)-sum(ie))}</h2><hr>`+sec('Assets',as)+sec('Liabilities',li)+sec('Capital',ca)+`<h2>Liabilities + Capital: ${rs(sum(li)+sum(ca))}</h2><h2>Trial Balance</h2>`+tbl(['Ledger','Debit','Credit'],tb.map(([n,a])=>[esc(n),a>0?rs(a):'',a<0?rs(-a):'']))},
+Learn:()=>'<h2>Learn Tally Basics</h2>'+tbl(['Voucher (Tally key)','Kab use karein'],[['Contra (F4)','Cash ↔ Bank transfer'],['Payment (F5)','Paisa diya: rent, kharcha'],['Receipt (F6)','Paisa mila: salary, loan'],['Journal (F7)','Bina cash/bank ke: salary due, depreciation, adjustment'],['Sales (F8)','Maal ya service bechi'],['Purchase (F9)','Business ke liye maal kharida'],['Credit Note (Alt+F6)','Sales return'],['Debit Note (Alt+F5)','Purchase return']])+hint('<b>Direct expense:</b> maal/kaam se seedha juda (factory wages, freight inward).<br><b>Indirect expense:</b> office aur baaki kharche (rent, phone).<br>Personal hisaab mein yeh divide sirf practice ke liye hai.<br><b>Interview ke liye aage padhein:</b> GST, TDS, Bank Reconciliation, Depreciation, Outstanding aur Prepaid expenses.')};
+function draw(){$('#nav').innerHTML=Object.keys(P).map(k=>`<button class="${k===tab?'on':''}" data-tab="${k}">${k}</button>`).join('');$('#m').innerHTML=P[tab]()}
+document.onclick=e=>{const b=e.target;
+ if(b.dataset.tab){tab=b.dataset.tab;draw()}
+ if(b.dataset.del&&confirm('Delete this entry?')){Object.assign(D.find(x=>x.id===b.dataset.del),{del:'1',t:Date.now()});save();sync();draw()}
+ if(b.id==='save'){const a=+$('#a').value,dr=$('#dr').value,cr=$('#cr').value;if(!(a>0)||dr===cr||!$('#d').value)return alert('Enter date, amount and two different ledgers');add({date:$('#d').value,type:$('#ty')?$('#ty').value:'Payment',dr,cr,amt:a,note:$('#n').value});draw()}
+ if(b.id==='mk'){const n=$('#ln').value.trim();if(!n||ledgers()[n])return alert('Enter a new ledger name');add({type:'Ledger',dr:n,cr:$('#lg').value});draw()}
+ if(b.id==='csv'){const csv=[...document.querySelectorAll('#m h2,#m tr')].map(r=>(r.cells?[...r.cells].map(c=>c.textContent):[r.textContent]).map(t=>'"'+t.replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=tab+'_'+from+'_to_'+to+'.csv';a.click()}};
+document.onchange=e=>{const i=e.target.id;if(i==='f')from=e.target.value;else if(i==='e')to=e.target.value;else if(i==='led')led=e.target.value;else return;draw()};
+draw();sync().then(draw);
+</script><script>
+Object.assign(DEF,{Sales:'Income',Purchase:'Direct Expense','Debtor (Customer)':'Asset','Creditor (Supplier)':'Liability'});
+const grp=n=>ledgers()[n]||'',cb=n=>grp(n)==='Asset'&&/cash|bank/i.test(n),ex=n=>/Expense/.test(grp(n));
+const TY={
+Payment:['F5','जब Cash/Bank से पैसा बाहर जाए','किराया दिया: Dr Rent, Cr Cash'],
+Receipt:['F6','जब Cash/Bank में पैसा आए','Salary मिली: Dr Bank, Cr Salary Receivable'],
+Contra:['F4','सिर्फ़ Cash और Bank के बीच लेन-देन','ATM से निकाले: Dr Cash, Cr Bank'],
+Journal:['F7','जिसमें Cash/Bank शामिल न हो','Salary बनी: Dr Salary Receivable, Cr Salary Income'],
+Sales:['F8','माल या service बेची (नकद या उधार)','उधार बेचा: Dr Debtor, Cr Sales'],
+Purchase:['F9','माल या asset खरीदा (नकद या उधार)','उधार खरीदा: Dr Purchase, Cr Creditor'],
+'Credit Note':['Alt+F6','बेचा माल वापस आया (Sales Return)','Dr Sales, Cr Debtor'],
+'Debit Note':['Alt+F5','खरीदा माल वापस किया (Purchase Return)','Dr Creditor, Cr Purchase']};
+function check(v){const d=v.dr,c=v.cr,g=grp(d),h=grp(c);if(d===c)return 'Dr और Cr एक ही ledger नहीं हो सकता।';
+const R={Payment:[cb(c)&&!cb(d)&&g!=='Income','Payment में Cr सिर्फ़ Cash/Bank होता है। उधार हो तो Journal, Cash↔Bank हो तो Contra।'],
+Receipt:[cb(d)&&!cb(c)&&!ex(c),'Receipt में Dr Cash/Bank और Cr पैसा देने वाला या आय होती है।'],
+Contra:[cb(d)&&cb(c),'Contra में दोनों तरफ़ Cash/Bank ही होते हैं।'],
+Journal:[!cb(d)&&!cb(c)&&g!=='Income'&&!ex(c),'Journal में Cash/Bank नहीं आता; आय Cr और खर्च Dr होता है।'],
+Sales:[h==='Income'&&g==='Asset','Sales में Dr Cash/Bank/Debtor और Cr Sales होता है।'],
+Purchase:[(g==='Direct Expense'||g==='Asset')&&(cb(c)||h==='Liability'),'Purchase में Dr Purchase/Asset और Cr Cash/Bank/Creditor होता है।'],
+'Credit Note':[g==='Income'&&h==='Asset','Sales Return: Dr Sales, Cr Debtor/Cash।'],
+'Debit Note':[(g==='Liability'||cb(d))&&h==='Direct Expense','Purchase Return: Dr Creditor/Cash, Cr Purchase।']}[v.type];
+return R&&!R[0]?R[1]:''}
+const kind=n=>/Income|Expense/.test(grp(n))?['Nominal','खर्च/हानि Dr, आय/लाभ Cr']:/Liability|Capital/.test(grp(n))||/bank|debtor|creditor|receivable/i.test(n)?['Personal','पाने वाला Dr, देने वाला Cr']:['Real','जो आए Dr, जो जाए Cr'];
+const eff=(n,dr)=>`<b>${dr?'Dr':'Cr'} ${esc(n)}</b> (${kind(n)[0]}: ${kind(n)[1]}) → यह ${dr===/Asset|Expense/.test(grp(n))?'बढ़ेगा':'घटेगा'}`;
+const typeNow=()=>$('#ty')?$('#ty').value:cb($('#cr').value)?'Payment':'Journal';
+function preview(){if(!$('#save'))return;if(!$('#prev'))$('#save').parentNode.insertAdjacentHTML('beforebegin','<p class="hint" id="prev"></p>');
+const t=typeNow(),d=$('#dr').value,c=$('#cr').value,e=check({type:t,dr:d,cr:c});
+$('#prev').innerHTML=`<b>${t} (${TY[t][0]})</b>: ${TY[t][1]}<br>उदाहरण: ${TY[t][2]}<br>${eff(d,true)}<br>${eff(c,false)}<br>${e?'❌ '+e:'✅ Voucher type के हिसाब से सही है (ledger का चुनाव खुद जाँचें)'}`}
+const oAdd=add;add=o=>{if(tab==='Expense'&&o.type==='Payment'&&!cb(o.cr))o.type='Journal';oAdd(o)};
+const oV=P.Voucher;P.Voucher=()=>oV().replace(/<p class="hint">[\s\S]*?<\/p>/,'<p class="hint">Voucher type और ledger चुनें, नीचे हिन्दी में नियम और जाँच दिखेगी।</p>');
+const sum=(b,f)=>Object.entries(b).filter(([n])=>f(n)).reduce((t,[,a])=>t+a,0);
+const bars=(title,rows,col)=>{const m=Math.max(1,...rows.map(r=>r[1]));return `<h2>${title}</h2>`+tbl(['Name','Amount','Chart'],rows.map(([k,a])=>[esc(k),rs(a),`<div style="width:${Math.max(0,a)/m*100}%;min-width:2px;height:12px;background:${col};print-color-adjust:exact;-webkit-print-color-adjust:exact"></div>`]))};
+P.Dashboard=()=>{const per=bal(inP()),all=bal(V().filter(v=>v.date<=to)),inc=-sum(per,n=>grp(n)==='Income'),exp=sum(per,ex);
+const cat=Object.entries(per).filter(([n,a])=>ex(n)&&a>0).sort((a,b)=>b[1]-a[1]);
+const COL=['#2f7a57','#e3b43c','#3b82f6','#ef4444','#8b5cf6','#14b8a6','#f97316','#64748b'];let s=0;
+const pie=cat.map(([,a],i)=>{const p=s;s+=a/exp*100;return `${COL[i%8]} ${p}% ${s}%`}).join();
+const day={},mon={};inP().filter(v=>ex(v.dr)).forEach(v=>day[v.date]=(day[v.date]||0)+ +v.amt);
+V().filter(v=>ex(v.dr)).forEach(v=>mon[v.date.slice(0,7)]=(mon[v.date.slice(0,7)]||0)+ +v.amt);
+return '<h2>Dashboard</h2>'+period()+tbl(['Income','Expense','Savings','Cash + Bank','Assets','Liabilities'],[[inc,exp,inc-exp,sum(all,cb),sum(all,n=>grp(n)==='Asset'),-sum(all,n=>grp(n)==='Liability')].map(x=>`<b>${rs(x)}</b>`)])
++(cat.length?`<h2>Expense Share</h2><div class="row"><div style="width:150px;height:150px;border-radius:50%;background:conic-gradient(${pie});print-color-adjust:exact;-webkit-print-color-adjust:exact"></div><div>${cat.map(([n,a],i)=>`<div><span style="color:${COL[i%8]}">●</span> ${esc(n)} ${Math.round(a/exp*100)}%</div>`).join('')}</div></div>`:'')
++bars('Category wise',cat,'#2f7a57')+bars('Daily Expense',Object.entries(day).sort(),'#e3b43c')+bars('Last 12 Months',Object.entries(mon).sort().slice(-12),'#3b82f6')};
+let editId=null;
+P.Check=()=>{const run={},seen={},neg={},out=[];const row=(v,m)=>out.push([v.date,esc(`${v.type}: ${v.dr} / ${v.cr} ${rs(v.amt)}`),m,`<button data-edit="${v.id}">Edit</button>`]);
+V().filter(v=>v.date<=to).forEach(v=>{run[v.dr]=(run[v.dr]||0)+ +v.amt;run[v.cr]=(run[v.cr]||0)- +v.amt;const k=[v.date,v.dr,v.cr,v.amt].join(),dup=seen[k];seen[k]=1;
+if(v.date>=from){const e=check(v);if(e)row(v,'❌ '+e);if(dup)row(v,'⚠️ Duplicate लग रही है। दो बार डली हो तो Day Book से हटाएँ।');if(v.date>today)row(v,'⚠️ तारीख भविष्य की है।');
+const n=v.cr;if(!neg[n]&&(cb(n)||/receivable/i.test(n))&&run[n]<-.001){neg[n]=1;row(v,`⚠️ ${esc(n)} minus में गया। Opening, receipt या salary due entry छूटी या ledger गलत है।`)}}});
+return '<h2>Month-end Check</h2>'+period()+'<p class="hint">पहले ❌ ठीक करें, फिर ⚠️। आखिर में Cash और Bank का balance असली पैसे / passbook से मिलाएँ। Trial Balance मिलने का मतलब यह नहीं कि हर entry सही है।</p>'
++tbl(['Date','Entry','क्या गलत है','Fix'],out)+'<h2>All Entries</h2>'+tbl(['Date','Entry','Narration',''],inP().map(v=>[v.date,esc(`${v.type}: ${v.dr} / ${v.cr} ${rs(v.amt)}`),esc(v.note),`<button data-edit="${v.id}">Edit</button>`]))};
+P.Learn=()=>'<h2>Golden Rules</h2>'+tbl(['Account','Debit कब','Credit कब','उदाहरण'],[['Personal (व्यक्ति, bank, firm)','जो पाए','जो दे','Ramesh, Bank, Creditor'],['Real (चीज़ें)','जो आए','जो जाए','Cash, Furniture'],['Nominal (खर्च, आय)','खर्च और हानि','आय और लाभ','Rent, Salary Income']])
++'<h2>Modern Rule</h2>'+tbl(['Group','बढ़े तो','घटे तो'],[['Asset, Expense','Debit','Credit'],['Liability, Capital, Income','Credit','Debit']])
++'<h2>कौन सा Voucher कब</h2>'+tbl(['Voucher','Key','कब','Entry'],Object.entries(TY).map(([n,x])=>[n,...x]))
++'<h2>आम गलतियाँ</h2>'+tbl(['गलती','सही'],[['ATM निकासी को Payment डालना','Contra'],['उधार खर्च को Payment डालना','Journal'],['Loan को Income मानना','Loan एक Liability है'],['Loan की किस्त पूरी Expense में डालना','मूल रकम Dr Loan; ब्याज Dr Interest ledger'],['Salary मिलने पर दोबारा Income लिखना','Cr Salary Receivable'],['Furniture खरीद को खर्च मानना','Asset ledger में Dr']])
++'<h2>Practice</h2><p class="hint">1) सोचें कौन से दो account हैं। 2) हर account का type पहचानें। 3) Golden rule लगाएँ। 4) Voucher चुनकर हिन्दी जाँच से मिलाएँ। अभ्यास की entry असली हिसाब में जुड़ जाती है, इसलिए बाद में Day Book से हटा दें।</p>';
+const all_=['Dashboard','Expense','Voucher','Check','Day Book','Ledger','Analysis','Statements','Learn'],old={...P};Object.keys(P).forEach(k=>delete P[k]);all_.forEach(k=>P[k]=old[k]);
+const oDraw=draw;draw=()=>{oDraw();preview()};
+const oClick=document.onclick;document.onclick=e=>{const b=e.target;if(b.dataset.tab)editId=null;
+if(b.dataset.edit){const v=D.find(x=>x.id===b.dataset.edit);editId=v.id;tab='Voucher';draw();[['d',v.date],['ty',v.type],['dr',v.dr],['cr',v.cr],['a',v.amt],['n',v.note]].forEach(([i,x])=>$('#'+i).value=x);preview();return}
+if(b.id==='save'){const o={date:$('#d').value,type:typeNow(),dr:$('#dr').value,cr:$('#cr').value,amt:+$('#a').value,note:$('#n').value};
+if(o.date&&o.amt>0&&o.dr!==o.cr){const m=check(o);if(m&&!confirm('गलती: '+m+'\n\nफिर भी save करें?'))return;
+if(editId){Object.assign(D.find(x=>x.id===editId),o,{t:Date.now()});editId=null;save();sync();tab='Check';draw();return}}}
+oClick(e)};
+document.addEventListener('change',preview);
+tab='Dashboard';draw();
+</script>
+</body></html>
