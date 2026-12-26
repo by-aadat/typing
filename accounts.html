@@ -28,7 +28,7 @@ let busy=false,again=false,healed=false;
 async function sync(){if(busy){again=true;return}busy=true;$('#st').textContent='syncing…';
 try{const send=D.filter(x=>String(x.t)!==String(x.st)).map(x=>({...x}));
 const r=await(await fetch(URL_,{method:'POST',body:JSON.stringify({action:'accSync',list:send,since:+localStorage.accRev||-1})})).json();
-if(!r.list)throw r.error||'no data';const m=new Map(D.map(x=>[x.id,x]));let changed=false;
+if(!r.list)throw r.error||'no data';if(r.name&&r.name!==localStorage.accName){localStorage.accName=r.name;$('header b').textContent=r.name;if(tab==='Gateway')draw()}const m=new Map(D.map(x=>[x.id,x]));let changed=false;
 send.forEach(x=>{m.get(x.id).st=x.t});
 r.list.forEach(x=>{const y=m.get(x.id);delete x.s;if(!y||+x.t>+y.t){m.set(x.id,{...x,st:x.t});changed=true}});
 D=[...m.values()];
@@ -132,7 +132,7 @@ if(o.date&&o.amt>0&&o.dr!==o.cr){const m=check(o);if(m&&!confirm('गलती: 
 if(editId){Object.assign(D.find(x=>x.id===editId),o,{t:Date.now()});editId=null;save();sync();tab='Check';draw();return}}}
 oClick(e)};
 document.addEventListener('change',preview);
-tab='Dashboard';draw();
+tab='Expense';draw();
 </script>
 <style>
 body{background:#f4f8fb}header{background:#1c4e80;color:#fff}header a{color:#ffe08a}
@@ -153,7 +153,7 @@ Object.assign(P,tabs);
 const go=t=>{tab=t;editId=null;draw()};
 const paint=()=>{const t=$('#ty');if(!t)return;const h=$('#m h2'),i=Object.keys(TY).indexOf(t.value);h.textContent=t.value+' Voucher';h.style.background=['#fde9c9','#f9d6d5','#d9f2e3','#d6e6fa','#e6dcf5','#d0f0ee','#eceff1','#fbe3b4'][i]};
 const vch=n=>{if(tab!=='Voucher')go('Voucher');$('#ty').value=n;preview();paint();$('#dr').focus()};
-const d3=draw;draw=()=>{if(!pc&&!MOB.includes(tab))tab='Dashboard';document.body.classList.toggle('pc',pc);d3();
+const d3=draw;draw=()=>{if(!pc&&!MOB.includes(tab))tab='Expense';document.body.classList.toggle('pc',pc);d3();
 document.querySelectorAll('#nav button').forEach(b=>b.hidden=!pc&&!MOB.includes(b.dataset.tab));
 if(pc&&tab==='Voucher'){$('#m').insertAdjacentHTML('afterbegin','<div class="row">'+Object.entries(TY).map(([n,x])=>`<button data-vch="${n}">${x[0]}: ${n}</button>`).join('')+'</div>');
 $('#save').parentNode.insertAdjacentHTML('beforebegin','<div id="more"></div><div class="row"><button id="addl">+ Add Dr line (same Cr)</button></div>');paint()}};
@@ -176,7 +176,7 @@ if(e.key==='F2'&&$('#d')){e.preventDefault();return $('#d').focus()}
 if(e.ctrlKey&&e.key.toLowerCase()==='a'&&$('#save')){e.preventDefault();return $('#save').click()}
 if(tab==='Gateway'&&!e.ctrlKey&&!e.altKey){const m=MENU.find(x=>x[0]===e.key.toUpperCase());if(m){e.preventDefault();go(m[1])}return}
 if(e.key==='Enter'&&e.target.matches('#m input,#m select')&&$('#save')){e.preventDefault();const f=[...document.querySelectorAll('#m input,#m select,#save')];f[f.indexOf(e.target)+1]?.focus()}});
-tab=pc?'Gateway':'Dashboard';draw();
+tab=pc?'Gateway':'Expense';draw();
 </script>
 <style>
 body{background:#fdfde6}header,main{max-width:none}
@@ -202,7 +202,7 @@ body.pc::after{content:"Esc: Gateway   |   Enter: Next field   |   Ctrl+A: Accep
 <script>
 MENU.splice(0,MENU.length,['A','Accounts','Accounts Info','Masters'],['V','Voucher','Accounting Vouchers','Transactions'],['E','Expense','Expense Entry'],['C','Check','Check Mistakes','Audit'],['B','Statements','Balance Sheet','Reports'],['P','Statements','Profit & Loss A/c'],['D','Day Book','Day Book'],['L','Ledger','Ledger'],['R','Analysis','Reports: Analysis'],['H','Dashboard','DasHboard'],['N','Learn','LearN']);
 P.Gateway=()=>{const d=new Date(),y=d.getFullYear()-(d.getMonth()<3),all=bal(V().filter(v=>v.date<=today)),m=bal(V().filter(v=>v.date.slice(0,7)===today.slice(0,7)&&v.date<=today)),last=V().at(-1);
-return `<div class="split"><div>${tbl(['Current Period','Current Date'],[[`1-4-${y} to 31-3-${y+1}`,d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',year:'numeric'})]])}<h2>List of Selected Companies</h2>${tbl(['Name of Company','Date of Last Entry'],[['<b>My Accounts</b>',last?last.date:'-']])}<h2>Summary</h2>${tbl(['Particulars','Amount'],[['Cash and Bank Balance',rs(sum(all,cb))],['This Month Expense',rs(sum(m,ex))],['This Month Income',rs(-sum(m,n=>grp(n)==='Income'))]])}</div>
+return `<div class="split"><div>${tbl(['Current Period','Current Date'],[[`1-4-${y} to 31-3-${y+1}`,d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',year:'numeric'})]])}<h2>List of Selected Companies</h2>${tbl(['Name of Company','Date of Last Entry'],[[`<b>${esc(localStorage.accName||'My Accounts')}</b>`,last?last.date:'-']])}<h2>Summary</h2>${tbl(['Particulars','Amount'],[['Cash and Bank Balance',rs(sum(all,cb))],['This Month Expense',rs(sum(m,ex))],['This Month Income',rs(-sum(m,n=>grp(n)==='Income'))]])}</div>
 <div class="gate"><h2>Gateway</h2>${MENU.map(([k,t,l,h])=>(h?`<h4>${h}</h4>`:'')+`<button data-tab="${t}">${l.replace(k,`<b>${k}</b>`)}</button>`).join('')}</div></div>`};
 P.Accounts=()=>{const b=bal(V()),l=Object.entries(ledgers());return '<h2>List of Accounts (Groups and Ledgers)</h2>'+tbl(['Group / Ledger','Closing Balance'],G.flatMap(g=>[[`<b>${g}</b>`,''],...l.filter(x=>x[1]===g).map(([n])=>['&emsp;&emsp;'+esc(n),rs(Math.abs(b[n]||0))+(b[n]<0?' Cr':' Dr')])]))+hint('नया ledger बनाने के लिए Voucher स्क्रीन में नीचे Create Ledger इस्तेमाल करें।')};
 const d4=draw;draw=()=>{d4();if(!pc)return;
@@ -212,5 +212,29 @@ if(tab==='Gateway')$('.gate button').focus()};
 document.addEventListener('keydown',e=>{if(!pc||tab!=='Gateway'||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();
 const f=[...document.querySelectorAll('.gate button')];f[(f.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:f.length-1))%f.length].focus()});
 draw();
+</script>
+<style>
+#nav{gap:2px}
+#nav button,body.pc #nav button{background:transparent;color:#fff;border:0;border-radius:0;padding:4px 7px}
+#nav button.on,body.pc #nav button.on{background:#f5d67b;color:#000}
+#nav u{text-decoration:none;color:#ffd54a;font-weight:700;pointer-events:none}#nav button.on u{color:#c0262d}
+</style>
+<script>
+const HK={Gateway:'G',Dashboard:'H',Expense:'E',Voucher:'V',Check:'C','Day Book':'D',Ledger:'L',Analysis:'Y',Statements:'S',Learn:'N',Accounts:'A'};
+MENU.forEach(x=>{if(x[1]==='Analysis'){x[0]='Y';x[2]='Reports: AnalYsis'}});
+const d5=draw;draw=()=>{d5();document.querySelectorAll('#nav button[data-tab]').forEach(b=>b.innerHTML=b.dataset.tab.replace(new RegExp(HK[b.dataset.tab],'i'),m=>`<u>${m}</u>`))};
+document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,select,textarea'))return;
+const t=Object.keys(HK).find(k=>HK[k]===e.key.toUpperCase());
+if(t&&P[t]&&(pc||MOB.includes(t))){e.preventDefault();go(t)}});
+draw();
+</script>
+<style>
+body{background:#fff}header,body.pc header{background:#1c4e80}h2,th,body.pc::after{background:#dbe9f6;color:#12395f}td,th{border-color:#cfdded}.hint{background:#eef5fc}button.go{background:#1c4e80}
+body.pc #nav{background:#dbe9f6}body.pc #nav button{color:#12395f}body.pc #nav button.on{background:#1c4e80;color:#fff}body.pc #nav u{color:#c2410c}body.pc #nav button.on u{color:#ffd54a}
+.split>div,.gate{border-color:#1c4e80}.gate{background:#fff}.gate h2{background:#1c4e80;color:#fff}
+</style>
+<script>
+delete P.Dashboard;MENU.splice(MENU.findIndex(x=>x[1]==='Dashboard'),1);MOB.splice(MOB.indexOf('Dashboard'),1);
+$('header b').textContent=localStorage.accName||'My Accounts';draw();
 </script>
 </body></html>
