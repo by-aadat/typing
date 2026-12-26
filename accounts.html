@@ -145,7 +145,7 @@ body.pc #nav{position:fixed;right:0;top:56px;bottom:0;width:170px;flex-direction
 </style>
 <script>
 const MOB=['Dashboard','Expense','Voucher','Day Book','Learn'];
-let pc=localStorage.accView?localStorage.accView==='pc':matchMedia('(min-width:900px) and (pointer:fine)').matches;
+const mq=matchMedia('(min-width:900px) and (pointer:fine)');let pc=mq.matches;mq.addEventListener('change',e=>{pc=e.matches;draw()});
 const MENU=[['V','Voucher','Vouchers / Create Ledger'],['D','Day Book','Day Book'],['L','Ledger','Ledger'],['B','Statements','Balance Sheet, P&L, Trial Balance'],['R','Analysis','Reports: Expense Analysis'],['H','Dashboard','Dashboard (H)'],['C','Check','Check Mistakes']];
 const tabs={...P};Object.keys(P).forEach(k=>delete P[k]);
 P.Gateway=()=>'<div class="gate"><h2>Gateway</h2>'+MENU.map(([k,t,l])=>`<button data-tab="${t}"><b>[${k}]</b> ${l}</button>`).join('')+'</div>'+hint('PC shortcuts: F4 Contra, F5 Payment, F6 Receipt, F7 Journal, F8 Sales, F9 Purchase, Alt+F5 Debit Note, Alt+F6 Credit Note, F2 तारीख, Enter अगला खाना, Ctrl+A save, Esc Gateway.');
@@ -155,14 +155,11 @@ const paint=()=>{const t=$('#ty');if(!t)return;const h=$('#m h2'),i=Object.keys(
 const vch=n=>{if(tab!=='Voucher')go('Voucher');$('#ty').value=n;preview();paint();$('#dr').focus()};
 const d3=draw;draw=()=>{if(!pc&&!MOB.includes(tab))tab='Dashboard';document.body.classList.toggle('pc',pc);d3();
 document.querySelectorAll('#nav button').forEach(b=>b.hidden=!pc&&!MOB.includes(b.dataset.tab));
-$('#view').textContent=pc?'Switch to Mobile view':'Switch to PC view';
 if(pc&&tab==='Voucher'){$('#m').insertAdjacentHTML('afterbegin','<div class="row">'+Object.entries(TY).map(([n,x])=>`<button data-vch="${n}">${x[0]}: ${n}</button>`).join('')+'</div>');
 $('#save').parentNode.insertAdjacentHTML('beforebegin','<div id="more"></div><div class="row"><button id="addl">+ Add Dr line (same Cr)</button></div>');paint()}};
-$('header').insertAdjacentHTML('beforeend','<button id="view"></button>');
 document.addEventListener('change',e=>{if(e.target.id==='ty')paint()});
 const c3=document.onclick;document.onclick=e=>{const b=e.target;
 if(b.dataset.vch)return vch(b.dataset.vch);
-if(b.id==='view'){pc=!pc;localStorage.accView=pc?'pc':'mobile';return draw()}
 if(b.id==='addl')return $('#more').insertAdjacentHTML('beforeend',`<div class="row xl">Dr <select>${opts()}</select><input type="number" min="0.01" step="0.01" placeholder="Amount"></div>`);
 const extra=[...document.querySelectorAll('.xl')];
 if(b.id==='save'&&extra.length&&!editId){const base={date:$('#d').value,type:$('#ty').value,cr:$('#cr').value,note:$('#n').value};
@@ -185,7 +182,7 @@ tab=pc?'Gateway':'Dashboard';draw();
 body{background:#fdfde6}header,main{max-width:none}
 header,body.pc header{background:#0f5c4c}
 h2{background:#bfe0c0;color:#0b3d33}th{background:#d9ecd5}td{border-color:#cfd8c3}
-#nav button{color:#0b3d33;background:#fff}#nav button.on{color:#000;background:#f5d67b}button.go{background:#0f5c4c}
+header button{color:#0b3d33}#nav button{color:#0b3d33;background:#fff}#nav button.on{color:#000;background:#f5d67b}button.go{background:#0f5c4c}
 body.pc{padding-bottom:28px}
 body.pc header{height:44px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 12px}
 body.pc main{margin-right:165px;padding:8px}
