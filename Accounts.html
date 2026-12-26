@@ -24,10 +24,21 @@ const ledgers=()=>{const l={...DEF};D.filter(x=>x.type==='Ledger').forEach(x=>l[
 const V=()=>D.filter(x=>x.type!=='Ledger'&&x.del!=='1').sort((a,b)=>a.date.localeCompare(b.date));
 const inP=()=>V().filter(v=>v.date>=from&&v.date<=to);
 const save=()=>{try{localStorage.acc=JSON.stringify(D)}catch(e){alert('Phone storage full or blocked')}};
-async function sync(){$('#st').textContent='syncing…';try{
- const r=await(await fetch(URL_,{method:'POST',body:JSON.stringify({action:'accSync',list:D})})).json();
- if(!r.list)throw 0;const m={};[...r.list,...D].forEach(x=>{if(!m[x.id]||+x.t>+m[x.id].t)m[x.id]=x});D=Object.values(m);save();$('#st').textContent='✓ saved to Sheet';
- }catch(e){$('#st').textContent='⚠ saved on this device only'}}
+let busy=false,again=false,healed=false;
+async function sync(){if(busy){again=true;return}busy=true;$('#st').textContent='syncing…';
+try{const send=D.filter(x=>String(x.t)!==String(x.st)).map(x=>({...x}));
+const r=await(await fetch(URL_,{method:'POST',body:JSON.stringify({action:'accSync',list:send,since:+localStorage.accRev||-1})})).json();
+if(!r.list)throw 0;const m=new Map(D.map(x=>[x.id,x]));let changed=false;
+send.forEach(x=>{m.get(x.id).st=x.t});
+r.list.forEach(x=>{const y=m.get(x.id);delete x.s;if(!y||+x.t>+y.t){m.set(x.id,{...x,st:x.t});changed=true}});
+D=[...m.values()];
+if(!healed&&r.n<D.filter(x=>x.st).length){healed=again=true;D.forEach(x=>delete x.st)}
+save();if(r.rev)localStorage.accRev=r.rev;$('#st').textContent='✓ saved to Sheet';
+if(changed&&!($('#a')&&$('#a').value))draw();
+}catch(e){again=false;$('#st').textContent='⚠ saved on this device only'}
+busy=false;if(again){again=false;sync()}}
+addEventListener('online',()=>sync());
+
 function add(o){D.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,6),date:today,type:'',dr:'',cr:'',amt:'',note:'',del:'',t:Date.now(),...o});save();sync()}
 const opts=(gs,sel)=>Object.entries(ledgers()).filter(([,g])=>!gs||gs.includes(g)).map(([n])=>`<option ${n===sel?'selected':''}>${esc(n)}</option>`).join('');
 const tbl=(h,rows)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||'<tr><td>No entries</td></tr>'}</table></div>`;
@@ -58,7 +69,7 @@ document.onclick=e=>{const b=e.target;
  if(b.id==='mk'){const n=$('#ln').value.trim();if(!n||ledgers()[n])return alert('Enter a new ledger name');add({type:'Ledger',dr:n,cr:$('#lg').value});draw()}
  if(b.id==='csv'){const csv=[...document.querySelectorAll('#m h2,#m tr')].map(r=>(r.cells?[...r.cells].map(c=>c.textContent):[r.textContent]).map(t=>'"'+t.replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=tab+'_'+from+'_to_'+to+'.csv';a.click()}};
 document.onchange=e=>{const i=e.target.id;if(i==='f')from=e.target.value;else if(i==='e')to=e.target.value;else if(i==='led')led=e.target.value;else return;draw()};
-draw();sync().then(draw);
+draw();sync();
 </script><script>
 Object.assign(DEF,{Sales:'Income',Purchase:'Direct Expense','Debtor (Customer)':'Asset','Creditor (Supplier)':'Liability'});
 const grp=n=>ledgers()[n]||'',cb=n=>grp(n)==='Asset'&&/cash|bank/i.test(n),ex=n=>/Expense/.test(grp(n));
@@ -122,5 +133,52 @@ if(editId){Object.assign(D.find(x=>x.id===editId),o,{t:Date.now()});editId=null;
 oClick(e)};
 document.addEventListener('change',preview);
 tab='Dashboard';draw();
+</script>
+<style>
+body{background:#f4f8fb}header{background:#1c4e80;color:#fff}header a{color:#ffe08a}
+h2{background:#dbe9f6;color:#12395f;padding:6px 10px;font-size:15px}th{background:#dbe9f6}table{background:#fff}
+button.on,button.go{background:#12395f}
+body.pc header,body.pc main{max-width:none}body.pc main{margin-right:185px}
+body.pc #nav{position:fixed;right:0;top:56px;bottom:0;width:170px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;margin:0;padding:6px;background:#dbe9f6;overflow:auto}
+.gate{max-width:340px;margin:30px auto;border:2px solid #1c4e80;background:#fff}.gate button{display:block;width:100%;border:0;border-radius:0}.gate b{color:#c2410c;pointer-events:none}
+@media print{#nav{display:none!important}body.pc main{margin:0}}
+</style>
+<script>
+const MOB=['Dashboard','Expense','Voucher','Day Book','Learn'];
+let pc=localStorage.accView?localStorage.accView==='pc':matchMedia('(min-width:900px) and (pointer:fine)').matches;
+const MENU=[['V','Voucher','Vouchers / Create Ledger'],['D','Day Book','Day Book'],['L','Ledger','Ledger'],['B','Statements','Balance Sheet, P&L, Trial Balance'],['R','Analysis','Reports: Expense Analysis'],['H','Dashboard','Dashboard (H)'],['C','Check','Check Mistakes']];
+const tabs={...P};Object.keys(P).forEach(k=>delete P[k]);
+P.Gateway=()=>'<div class="gate"><h2>Gateway</h2>'+MENU.map(([k,t,l])=>`<button data-tab="${t}"><b>[${k}]</b> ${l}</button>`).join('')+'</div>'+hint('PC shortcuts: F4 Contra, F5 Payment, F6 Receipt, F7 Journal, F8 Sales, F9 Purchase, Alt+F5 Debit Note, Alt+F6 Credit Note, F2 तारीख, Enter अगला खाना, Ctrl+A save, Esc Gateway.');
+Object.assign(P,tabs);
+const go=t=>{tab=t;editId=null;draw()};
+const paint=()=>{const t=$('#ty');if(!t)return;const h=$('#m h2'),i=Object.keys(TY).indexOf(t.value);h.textContent=t.value+' Voucher';h.style.background=['#fde9c9','#f9d6d5','#d9f2e3','#d6e6fa','#e6dcf5','#d0f0ee','#eceff1','#fbe3b4'][i]};
+const vch=n=>{if(tab!=='Voucher')go('Voucher');$('#ty').value=n;preview();paint();$('#dr').focus()};
+const d3=draw;draw=()=>{if(!pc&&!MOB.includes(tab))tab='Dashboard';document.body.classList.toggle('pc',pc);d3();
+document.querySelectorAll('#nav button').forEach(b=>b.hidden=!pc&&!MOB.includes(b.dataset.tab));
+$('#view').textContent=pc?'Switch to Mobile view':'Switch to PC view';
+if(pc&&tab==='Voucher'){$('#m').insertAdjacentHTML('afterbegin','<div class="row">'+Object.entries(TY).map(([n,x])=>`<button data-vch="${n}">${x[0]}: ${n}</button>`).join('')+'</div>');
+$('#save').parentNode.insertAdjacentHTML('beforebegin','<div id="more"></div><div class="row"><button id="addl">+ Add Dr line (same Cr)</button></div>');paint()}};
+$('header').insertAdjacentHTML('beforeend','<button id="view"></button>');
+document.addEventListener('change',e=>{if(e.target.id==='ty')paint()});
+const c3=document.onclick;document.onclick=e=>{const b=e.target;
+if(b.dataset.vch)return vch(b.dataset.vch);
+if(b.id==='view'){pc=!pc;localStorage.accView=pc?'pc':'mobile';return draw()}
+if(b.id==='addl')return $('#more').insertAdjacentHTML('beforeend',`<div class="row xl">Dr <select>${opts()}</select><input type="number" min="0.01" step="0.01" placeholder="Amount"></div>`);
+const extra=[...document.querySelectorAll('.xl')];
+if(b.id==='save'&&extra.length&&!editId){const base={date:$('#d').value,type:$('#ty').value,cr:$('#cr').value,note:$('#n').value};
+const lines=[[$('#dr').value,+$('#a').value],...extra.map(r=>[r.querySelector('select').value,+r.querySelector('input').value])].map(([dr,amt])=>({...base,dr,amt}));
+if(!base.date||lines.some(l=>!(l.amt>0)||l.dr===l.cr))return alert('हर line में amount और अलग ledger चाहिए');
+const bad=lines.map(check).find(Boolean);if(bad&&!confirm('गलती: '+bad+'\n\nफिर भी save करें?'))return;
+lines.forEach(add);return draw()}
+c3(e)};
+document.addEventListener('keydown',e=>{if(!pc)return;
+const v=(e.altKey?{F5:'Debit Note',F6:'Credit Note'}:{F4:'Contra',F5:'Payment',F6:'Receipt',F7:'Journal',F8:'Sales',F9:'Purchase'})[e.key];
+if(v){e.preventDefault();return vch(v)}
+if(e.key==='Escape')return go('Gateway');
+if(e.key==='F2'&&$('#d')){e.preventDefault();return $('#d').focus()}
+if(e.ctrlKey&&e.key.toLowerCase()==='a'&&$('#save')){e.preventDefault();return $('#save').click()}
+if(tab==='Gateway'&&!e.ctrlKey&&!e.altKey){const m=MENU.find(x=>x[0]===e.key.toUpperCase());if(m){e.preventDefault();go(m[1])}return}
+if(e.key==='Enter'&&e.target.matches('#m input,#m select')&&$('#save')){e.preventDefault();const f=[...document.querySelectorAll('#m input,#m select,#save')];f[f.indexOf(e.target)+1]?.focus()}});
+tab=pc?'Gateway':'Dashboard';draw();
 </script>
 </body></html>
