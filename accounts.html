@@ -30,12 +30,12 @@ const save=()=>{try{localStorage.acc=JSON.stringify(D)}catch(e){alert('Phone sto
 let busy=false,again=false,healed=false;
 async function sync(){if(busy){again=true;return}busy=true;$('#st').textContent='syncing…';
 try{const send=D.filter(x=>String(x.t)!==String(x.st)).map(x=>({...x}));
-const sent=Object.values(coPend());const r=await(await fetch(URL_,{method:'POST',body:JSON.stringify({action:'accSync',list:send,since:+localStorage.accRev||-1,companies:sent})})).json();
+const sent=Object.values(coPend());const r=await(await fetch(URL_,{method:'POST',body:JSON.stringify({action:'accSync',list:send,since:-1,companies:sent})})).json();
 if(!r.list)throw r.error||'no data';if(!r.cos)throw 'naya accounts.gs deploy karein';coSync(sent,r.cos);const m=new Map(D.map(x=>[x.id,x]));let changed=false;
 send.forEach(x=>{m.get(x.id).st=x.t});
-r.list.forEach(x=>{const y=m.get(x.id);delete x.s;if(!y||+x.t>+y.t){m.set(x.id,{...x,st:x.t});changed=true}});
-D=[...m.values()];
-if(!healed&&r.n<D.filter(x=>x.st).length){healed=again=true;D.forEach(x=>delete x.st)}
+const sig=a=>a.map(x=>[x.id,x.date,x.type,x.dr,x.cr,x.amt,x.note,x.del].join()).sort().join(';'),before=sig(D);
+if(r.list.length){const keep=[...m.values()].filter(x=>String(x.t)!==String(x.st));m.clear();r.list.forEach(x=>{delete x.s;m.set(x.id,{...x,st:x.t})});keep.forEach(x=>m.set(x.id,x))}else if(!healed){healed=again=true;D.forEach(x=>delete x.st)}
+D=[...m.values()];changed=sig(D)!==before;
 save();if(r.rev)localStorage.accRev=r.rev;$('#st').textContent='✓ saved to Sheet';
 if(changed&&!($('#a')&&$('#a').value))draw();
 }catch(e){again=false;$('#st').textContent='⚠ saved on this device only ('+(e.message||e)+')'}
@@ -132,7 +132,7 @@ const oClick=document.onclick;document.onclick=e=>{const b=e.target;if(b.dataset
 if(b.dataset.edit){const v=D.find(x=>x.id===b.dataset.edit);editId=v.id;tab='Voucher';draw();[['d',v.date],['ty',v.type],['dr',v.dr],['cr',v.cr],['a',v.amt],['n',v.note]].forEach(([i,x])=>$('#'+i).value=x);preview();return}
 if(b.id==='save'){const o={date:$('#d').value,type:typeNow(),dr:$('#dr').value,cr:$('#cr').value,amt:+$('#a').value,note:$('#n').value};
 if(o.date&&o.amt>0&&o.dr!==o.cr){const m=check(o);if(m&&!confirm('गलती: '+m+'\n\nफिर भी save करें?'))return;
-if(editId){Object.assign(D.find(x=>x.id===editId),o,{t:Date.now()});editId=null;save();sync();tab='Check';draw();return}}}
+if(editId){Object.assign(D.find(x=>x.id===editId),o,{t:Date.now()});editId=null;save();sync();tab='Day Book';draw();return}}}
 oClick(e)};
 document.addEventListener('change',preview);
 tab='Expense';draw();
@@ -265,4 +265,23 @@ document.addEventListener('keydown',e=>{if(e.key==='F3'){e.preventDefault();go('
 draw();
 </script>
 <style>header a{display:inline-block;color:#fff;text-decoration:none;font-weight:600;background:#ffffff1f;border:1px solid #ffffff80;border-radius:6px;padding:4px 12px;margin-right:6px;white-space:nowrap}header a:hover,header a:focus{background:#f5d67b;color:#000;outline:0}</style>
+<style>.vch{background:#fff;margin:8px 0}.vch select,.vch input{width:100%;box-sizing:border-box}#vd input,#vd select{width:auto;margin-left:6px}#camt{min-width:70px;text-align:right}</style>
+<script>
+const vno=v=>V().filter(x=>x.type===v.type).findIndex(x=>x.id===v.id)+1;
+P['Day Book']=()=>{let t=0;const rows=[];inP().forEach(v=>{t+=+v.amt;rows.push([v.date,esc(v.dr)+' <b>Dr</b>',v.type,vno(v),rs(v.amt),'',esc(v.note),`<button data-edit="${v.id}">Alter</button> <button data-del="${v.id}">✕</button>`],['','&emsp;&emsp;To '+esc(v.cr),'','','',rs(v.amt),'',''])});
+return '<h2>Day Book</h2>'+period()+tbl(['Date','Particulars','Vch Type','Vch No.','Debit','Credit','Narration',''],[...rows,['','<b>Total</b>','','',`<b>${rs(t)}</b>`,`<b>${rs(t)}</b>`,'','']])};
+const fix=()=>{if(tab!=='Voucher'||!$('#vno'))return;const t=$('#ty').value,e=editId&&D.find(x=>x.id===editId);
+$('#vno').textContent=`${t} Voucher No. ${e&&e.type===t?vno(e):V().filter(v=>v.type===t).length+1}`;$('#camt').textContent=$('#a').value;
+if((!$('#dr').value||!$('#cr').value)&&$('#prev'))$('#prev').textContent='पहले Dr और Cr दोनों ledger चुनें।'};
+const d7=draw;draw=()=>{d7();if(tab!=='Voucher'||!$('#save'))return;
+['#dr','#cr'].forEach(i=>{$(i).insertAdjacentHTML('afterbegin','<option value="">— Select Ledger —</option>');$(i).value=''});
+const top=$('#d').parentNode,old=top.nextElementSibling,box=document.createElement('table');box.className='vch';
+box.innerHTML='<tr><th colspan="2" id="vno"></th><th colspan="2" id="vd">Date</th></tr><tr><th></th><th>Particulars</th><th>Debit</th><th>Credit</th></tr><tr><td><b>Dr</b></td><td></td><td></td><td></td></tr><tr><td><b>Cr</b></td><td></td><td></td><td id="camt"></td></tr><tr><td colspan="4">Narration:</td></tr>';
+top.before(box);const c=box.rows;c[2].cells[1].append($('#dr'));c[2].cells[2].append($('#a'));c[3].cells[1].append($('#cr'));$('#vd').append($('#d'),$('#ty'));c[4].cells[0].append($('#n'));
+old.remove();top.remove();$('#save').textContent='Accept (Save)';fix()};
+['change','input','click','keyup'].forEach(n=>document.addEventListener(n,()=>setTimeout(fix)));
+const c7=document.onclick;document.onclick=e=>{if(e.target.id==='save'&&tab==='Voucher'){const d=$('#dr').value,c=$('#cr').value;
+if(!d||!c)return alert('Pehle Dr aur Cr dono mein ledger chunein');if(d===c)return alert('Dr aur Cr mein ek hi ledger nahi ho sakta')}c7(e)};
+addEventListener('focus',()=>sync());draw();
+</script>
 </body></html>
