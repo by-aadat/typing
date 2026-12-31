@@ -10,11 +10,16 @@ const URL_ = SCRIPT_URL, rs = n => '₹' + money(n || 0);
 const load = () => { try { return JSON.parse(localStorage.acc || '[]'); } catch (e) { return []; } };
 async function pull() {
   const send = load().filter(x => String(x.t) !== String(x.st));
-  const r = await (await fetch(URL_, { method: 'POST', body: JSON.stringify({ action: 'accSync', list: send, since: +localStorage.accRev || -1 }) })).json();
+  const r = await (await fetch(URL_, { method: 'POST', body: JSON.stringify({ action: 'accSync', list: send, since: -1 }) })).json();
   if (!r.list) throw new Error(r.error || 'no data');
   const m = new Map(load().map(x => [x.id, x]));
   send.forEach(x => { const y = m.get(x.id); if (y) y.st = x.t; });
-  r.list.forEach(x => { delete x.s; const y = m.get(x.id); if (!y || +x.t > +y.t) m.set(x.id, { ...x, st: x.t }); });
+  if (r.list.length) {
+    const keep = [...m.values()].filter(x => String(x.t) !== String(x.st));
+    m.clear();
+    r.list.forEach(x => { delete x.s; m.set(x.id, { ...x, st: x.t }); });
+    keep.forEach(x => m.set(x.id, x));
+  }
   localStorage.acc = JSON.stringify([...m.values()]);
   localStorage.accRev = r.rev;
   applyPrivacy();
